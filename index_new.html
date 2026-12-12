@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="en" data-theme="none">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5f783e" id="metaTheme">
+<title>Bakery &amp; Cafe Menu</title>
+<meta name="description" content="Browse our fresh bakes and drinks. Order via Messenger.">
+
+<!-- Fonts (optional - the page still looks fine without them) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+
+<!-- Tailwind CSS via CDN (no build step; fine for a small shop site) -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  // Colours are CSS variables so the Holiday Theme can swap them instantly.
+  tailwind.config = {
+    theme: { extend: {
+      colors: {
+        bg:    'rgb(var(--bg) / <alpha-value>)',
+        ink:   'rgb(var(--ink) / <alpha-value>)',
+        brand: 'rgb(var(--brand) / <alpha-value>)',
+        brandd:'rgb(var(--brand-dark) / <alpha-value>)',
+        accent:'rgb(var(--accent) / <alpha-value>)',
+        soft:  'rgb(var(--soft) / <alpha-value>)'
+      },
+      fontFamily: {
+        display: ['Fraunces', 'Georgia', 'serif'],
+        sans: ['"DM Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif']
+      }
+    } }
+  };
+</script>
+
+<style>
+  /* ---------- Theme colours (R G B) ---------- */
+  :root {
+    --bg: 255 248 240;      /* warm cream */
+    --ink: 59 42 32;        /* espresso brown */
+    --brand: 95 120 62;     /* sage green (buttons, active chips) */
+    --brand-dark: 66 88 42;
+    --accent: 176 82 36;    /* caramel (small decorations) */
+    --leaf: 107 124 73;     /* leaf drawings in the header */
+    --soft: 246 233 219;    /* light crust */
+  }
+  [data-theme="christmas"]  { --bg: 255 250 246; --brand: 178 38 30; --brand-dark: 128 24 20; --accent: 31 107 58;  --soft: 251 232 226; --leaf: 31 107 58; }
+  [data-theme="valentines"] { --bg: 255 247 250; --brand: 196 40 96; --brand-dark: 148 26 70; --accent: 224 130 160; --soft: 253 232 240; --leaf: 214 120 150; }
+  [data-theme="halloween"]  { --bg: 255 248 240; --brand: 188 74 8; --brand-dark: 138 50 4; --accent: 98 52 140; --soft: 252 233 212; --leaf: 150 80 20; }
+  [data-theme="new_year"]   { --bg: 255 252 244; --brand: 138 98 10; --brand-dark: 96 68 6;   --accent: 30 36 70;   --soft: 247 238 214; --leaf: 160 120 30; }
+
+  html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+  body { background: rgb(var(--bg)); color: rgb(var(--ink)); transition: background-color .4s; }
+  [hidden] { display: none !important; }
+
+  /* ---------- Holiday effects: CSS-only, light on old phones ---------- */
+  .fx-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 30; }
+  .fx-item  { position: absolute; top: -8vh; left: var(--x); font-size: var(--s); line-height: 1;
+              opacity: var(--o); animation: fx-fall var(--t) linear var(--d) infinite; will-change: transform; }
+  .fx-snow  { color: #9db8d2; text-shadow: 0 0 2px rgba(120,150,180,.5); }
+  .fx-hearts{ top: auto; bottom: -8vh; color: rgb(var(--brand) / .55); animation-name: fx-rise; }
+  .fx-confetti { transform-origin: center; }
+  .fx-spooky { filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+  @keyframes fx-fall { to { transform: translate3d(var(--dx), 112vh, 0) rotate(var(--r)); } }
+  @keyframes fx-rise { to { transform: translate3d(var(--dx), -112vh, 0) rotate(var(--r)); } }
+  @media (prefers-reduced-motion: reduce) { .fx-layer { display: none; } }
+
+  /* Promo banner shimmer (a single cheap gradient animation) */
+  .promo { background: linear-gradient(100deg, rgb(var(--brand)), rgb(var(--accent)), rgb(var(--brand)));
+           background-size: 200% 100%; animation: promo-slide 9s linear infinite; }
+  @keyframes promo-slide { to { background-position: -200% 0; } }
+  @media (prefers-reduced-motion: reduce) { .promo { animation: none; } }
+
+  /* ---------- Small reusable pieces ---------- */
+  .card { background: #fff; border-radius: 1.1rem; box-shadow: 0 1px 2px rgba(60,40,20,.06), 0 4px 14px rgba(60,40,20,.06); }
+  .btn  { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; padding: 0 1rem;
+          border-radius: .8rem; font-weight: 700; font-size: .9rem; transition: transform .08s, background-color .2s, opacity .2s; }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity: .55; pointer-events: none; }
+  .btn-brand { background: rgb(var(--brand)); color: #fff; }
+  .btn-brand:hover { background: rgb(var(--brand-dark)); }
+  .btn-ghost { background: rgb(var(--soft)); color: rgb(var(--ink)); }
+  .btn-danger{ background: #fde8e6; color: #a3261c; }
+  .field { width: 100%; min-height: 46px; padding: .6rem .8rem; border-radius: .8rem; background: #fff;
+           border: 1.5px solid rgb(var(--ink) / .15); font-size: 1rem; }   /* 16px stops iOS zoom */
+  .field.has-icon { padding-left: 2.7rem; }   /* room for the 🔎 icon (kept here so it always wins over .field) */
+  .field:focus { outline: none; border-color: rgb(var(--brand)); box-shadow: 0 0 0 3px rgb(var(--brand) / .18); }
+  .label { display: block; font-size: .8rem; font-weight: 700; margin-bottom: .3rem; color: rgb(var(--ink) / .8); }
+  :focus-visible { outline: 3px solid rgb(var(--brand) / .55); outline-offset: 2px; }
+
+  /* On/off switch used for In Stock / Sold Out */
+  .switch { position: relative; width: 52px; height: 30px; border-radius: 999px; background: #c9c1b8; transition: background-color .2s; flex: none; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%;
+                   background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s; }
+  .switch[aria-checked="true"] { background: #2f7d4b; }
+  .switch[aria-checked="true"]::after { transform: translateX(22px); }
+
+  /* Theme picker buttons */
+  .theme-btn { border: 2px solid transparent; background: rgb(var(--soft)); border-radius: .9rem; min-height: 64px;
+               display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+               font-weight: 700; font-size: .8rem; padding: .4rem .2rem; transition: border-color .15s, background-color .15s; }
+  .theme-btn[aria-pressed="true"] { border-color: rgb(var(--brand)); background: #fff; }
+
+  /* Skeleton shimmer while loading */
+  .skel { background: linear-gradient(90deg, #efe4d6 25%, #f8f0e6 37%, #efe4d6 63%); background-size: 400% 100%; animation: skel 1.3s ease infinite; }
+  @keyframes skel { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+  @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+
+  /* ---------- Storefront look (screen 1) ---------- */
+  .hero { position: relative; overflow: hidden; margin: 0 -1rem; padding: 1.6rem 1rem 1.2rem; text-align: center; }
+  .hero::before { content: ""; position: absolute; inset: -30% -25% auto -25%; height: 130%; z-index: 0;
+    background: radial-gradient(55% 65% at 28% 40%, rgb(var(--soft)) 0, transparent 72%),
+                radial-gradient(45% 55% at 82% 28%, rgb(var(--soft) / .8) 0, transparent 72%); }
+  .hero > * { position: relative; z-index: 1; }
+  .hero > .leaf { position: absolute; z-index: 0; top: -4px; width: 104px; color: rgb(var(--leaf)); opacity: .9; pointer-events: none; }
+  .leaf-l { left: -16px; transform: rotate(-6deg); }
+  .leaf-r { right: -16px; transform: scaleX(-1) rotate(-6deg); }
+  .logo-mark { width: 118px; height: auto; margin: 0 auto; display: block; }
+  .open-chip { display: inline-flex; align-items: center; gap: .45rem; border-radius: 999px; padding: .32rem .85rem;
+               font-weight: 700; font-size: .82rem; background: rgb(var(--brand) / .15); color: rgb(var(--brand-dark)); }
+  .open-chip i { width: .55rem; height: .55rem; border-radius: 50%; background: currentColor; }
+  .open-chip.closed { background: rgb(var(--ink) / .08); color: rgb(var(--ink) / .75); }
+  .searchbox { position: relative; }
+  .searchbox svg { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); width: 1.2rem; height: 1.2rem; color: rgb(var(--ink) / .6); pointer-events: none; }
+  .searchbox .field { border-radius: 999px; padding-left: 2.8rem; background: rgb(255 255 255 / .9); box-shadow: 0 1px 3px rgba(60,40,20,.08); }
+  .chip { flex: none; display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: 0 1.05rem; border-radius: 999px;
+          font-weight: 700; font-size: .92rem; background: rgb(var(--soft)); color: rgb(var(--ink)); box-shadow: 0 1px 2px rgba(60,40,20,.1);
+          transition: background-color .2s, color .2s, transform .08s; }
+  .chip:active { transform: scale(.96); }
+  .chip[aria-pressed="true"] { background: rgb(var(--brand)); color: #fff; }
+  .chip svg { width: 1.05rem; height: 1.05rem; }
+  .sec { display: flex; align-items: center; gap: .55rem; }
+  .sec svg { width: 1.3rem; height: 1.3rem; flex: none; color: rgb(var(--accent)); }
+  .sec i { flex: 1; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgb(var(--accent) / .4), transparent); }
+  .card-out { background: #f2eee9; }
+  .card-out h3, .card-out .price, .card-out .desc { color: rgb(var(--ink) / .5); }
+  .fab { position: fixed; right: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 40; display: inline-flex; align-items: center;
+         gap: .5rem; min-height: 48px; padding: 0 1.1rem; border-radius: 999px; background: rgb(var(--brand)); color: #fff; font-weight: 700;
+         box-shadow: 0 6px 18px rgba(40,30,15,.28); transition: transform .08s; }
+  .fab:active { transform: scale(.96); }
+  .fab svg { width: 1.3rem; height: 1.3rem; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { scrollbar-width: none; }
+  .pb-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+</style>
+</head>
+
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+<!-- Falling snow / hearts / confetti are drawn into this layer -->
+<div id="fx" class="fx-layer" aria-hidden="true"></div>
+
+<!-- Holiday promo banner (text is edited from the Admin panel) -->
+<div id="promo" class="promo text-white text-center text-sm font-medium px-4 py-2.5" hidden></div>
+
+<div id="app" class="flex-1 w-full max-w-5xl mx-auto px-4">
+  <main id="storeView" hidden></main>
+  <main id="adminView" hidden></main>
+</div>
+
+<footer class="w-full max-w-5xl mx-auto px-4 pt-8 pb-24 text-center text-sm text-ink/70">
+  <p id="footText"></p>
+  <p class="mt-2 text-xs">
+    <span id="footCopy"></span>
+    &middot; <a href="#admin" id="adminLink" class="underline opacity-60 hover:opacity-100">Admin</a>
+    <a href="#" id="storeLink" class="underline" hidden>&larr; Back to store</a>
+  </p>
+</footer>
+
+<!-- Floating "Message us" button (store only) -->
+<a id="fab" class="fab" href="#" target="_blank" rel="noopener" hidden>
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><circle cx="8" cy="11" r="1.3" fill="#fff"/><circle cx="12" cy="11" r="1.3" fill="#fff"/><circle cx="16" cy="11" r="1.3" fill="#fff"/></svg>
+  <span>Message us</span>
+</a>
+
+<!-- Add / Edit product bottom sheet -->
+<div id="sheet" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" hidden>
+  <div class="bg-bg w-full sm:max-w-lg max-h-[94vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-5 pb-safe" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" id="sheetBody"></div>
+</div>
+
+<!-- Small pop-up messages -->
+<div id="toast" class="fixed left-1/2 -translate-x-1/2 top-4 z-[60] w-[92%] max-w-sm pointer-events-none"></div>
+
+<noscript><p style="padding:2rem;text-align:center">Please turn on JavaScript to see our menu.</p></noscript>
+
+
+<!-- =====================================================================
+     1) EDIT THIS BLOCK FOR EACH NEW CLIENT
+     ===================================================================== -->
+<script>
+const CONFIG = {
+  // ---- Supabase (Project Settings -> API) ---------------------------------
+  // Use the Project URL and the *anon / publishable* key. NEVER the secret key.
+  SUPABASE_URL: "https://YOUR-PROJECT.supabase.co",
+  SUPABASE_ANON_KEY: "YOUR-PUBLISHABLE-OR-ANON-KEY",
+
+  // ---- Brand ----------------------------------------------------------------
+  BUSINESS_NAME: "Crumb & Cup",
+  TAGLINE: "Fresh-baked every morning, brewed just for you.",
+  LOGO: "bakery",                // "bakery" = built-in croissant + cup drawing, "emoji" = use LOGO_EMOJI, or an https:// image link
+  LOGO_EMOJI: "🥐",
+  // Opening hours for the green "Open now" chip (24-hour clock). Use HOURS: null to hide the chip.
+  HOURS: { open: "07:00", close: "19:00", days: [0, 1, 2, 3, 4, 5, 6], timezone: "Asia/Manila" },   // days: 0 = Sunday ... 6 = Saturday
+  FEATURED_TITLE: "Fresh today", MENU_TITLE: "Our menu",
+  FOOTER_TEXT: "Open daily 7:00 AM – 7:00 PM · Your Street, Your City",
+  MESSENGER_PAGE: "YourFacebookPageUsername",   // from facebook.com/<this part>  (opens m.me/<this part>)
+
+  // ---- Menu -----------------------------------------------------------------
+  CATEGORIES: ["Cakes", "Pastries", "Drinks"],
+  CATEGORY_EMOJI: { Cakes: "🎂", Pastries: "🥐", Drinks: "☕" },
+  CURRENCY: "PHP", LOCALE: "en-PH",              // shows ₱
+
+  // ---- Holiday themes (label shows in Admin; promo is the default banner text)
+  HOLIDAYS: {
+    none:       { label: "None",       emoji: "🥐", fx: null,       badge: "",                    promo: "" },
+    christmas:  { label: "Christmas",  emoji: "🎄", fx: "snow",     badge: "🎄 Holiday special",  promo: "🎄 Christmas orders are open! Pre-order your holiday cakes and breads today." },
+    new_year:   { label: "New Year",   emoji: "🎆", fx: "confetti", badge: "🎆 New Year treat",   promo: "🎆 Start the year sweet! Pre-order our New Year's Eve platters." },
+    valentines: { label: "Valentine's",emoji: "💝", fx: "hearts",   badge: "💝 Sweetheart pick",  promo: "💝 Valentine's treats are here. Order a heart cake for someone special." },
+    halloween:  { label: "Halloween",  emoji: "🎃", fx: "spooky",   badge: "🎃 Spooky special",   promo: "🎃 Halloween treats are here! Pre-order pumpkin cupcakes and spooky cakes." }
+  },
+
+  // ---- Photos ---------------------------------------------------------------
+  STORAGE_BUCKET: "product-images",
+  IMAGE_MAX_WIDTH: 800,      // px - photos are shrunk to this width before upload
+  IMAGE_QUALITY: 0.75        // JPEG quality 0-1
+};
+</script>
+
+<!-- Supabase JS v2 (official CDN build, pinned version) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+
+
+<!-- =====================================================================
+     2) THE APP  (you normally don't need to edit below this line)
+     ===================================================================== -->
+<script>
+(() => {
+"use strict";
+
+/* ---------------------------------------------------------------------
+   Helpers
+   --------------------------------------------------------------------- */
+const $  = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const rand = (a, b) => a + Math.random() * (b - a);
+const safeUrl = u => typeof u === "string" && /^https:\/\//i.test(u);   // only show https images
+const THEMES = CONFIG.HOLIDAYS;
+
+const money = n => {
+  const v = Number(n) || 0;
+  return new Intl.NumberFormat(CONFIG.LOCALE, {
+    style: "currency", currency: CONFIG.CURRENCY,
+    minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2
+  }).format(v);
+};
+
+let toastTimer;
+function toast(msg, kind = "ok") {
+  const box = $("#toast");
+  const colour = kind === "err" ? "bg-red-700" : "bg-ink";
+  box.innerHTML = `<div class="${colour} text-white text-sm font-medium rounded-xl px-4 py-3 shadow-lg text-center" role="status">${esc(msg)}</div>`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (box.innerHTML = ""), 3200);
+}
+
+/* ---------------------------------------------------------------------
+   Supabase client (or DEMO mode when the keys are still placeholders)
+   --------------------------------------------------------------------- */
+const DEMO = /YOUR-PROJECT|YOUR-PUBLISHABLE/.test(CONFIG.SUPABASE_URL + CONFIG.SUPABASE_ANON_KEY);   // keys not set yet -> demo data
+const sb = (!DEMO && window.supabase) ? window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY) : null;
+
+const DEMO_PRODUCTS = [
+  { id: "d1", title: "Ube Cheese Pandesal (6 pcs)", price: 60,  category: "Pastries", description: "Soft, purple and gooey with melted cheese. Baked fresh every morning.", in_stock: true,  is_seasonal: false },
+  { id: "d2", title: "Butter Croissant",            price: 85,  category: "Pastries", description: "Flaky layers, golden butter, crisp outside and tender inside.",         in_stock: true,  is_seasonal: false, is_featured: true },
+  { id: "d3", title: "Chocolate Moist Cake (8\")",  price: 650, category: "Cakes",    description: "Rich dark chocolate cake with fudge frosting. Good for 8-10 people.",  in_stock: true,  is_seasonal: true,  is_featured: true },
+  { id: "d4", title: "Leche Flan Slice",            price: 95,  category: "Cakes",    description: "Silky caramel custard, made the traditional way.",                      in_stock: false, is_seasonal: false },
+  { id: "d5", title: "Iced Spanish Latte",          price: 140, category: "Drinks",   description: "Espresso, milk and sweet condensed milk over ice.",                     in_stock: true,  is_seasonal: false, is_featured: true },
+  { id: "d6", title: "Hot Calamansi Tea",           price: 90,  category: "Drinks",   description: "Fresh calamansi with honey. Warm and zingy.",                           in_stock: true,  is_seasonal: true  }
+];
+
+/* ---------------------------------------------------------------------
+   App state
+   --------------------------------------------------------------------- */
+const state = {
+  products: [], settings: { holiday_theme: "none", holiday_promo: "" },
+  cat: "All", q: "", loaded: false, error: "",
+  session: null, isAdmin: false, authBusy: false, loginError: "", loginEmail: ""
+};
+
+/* =====================================================================
+   HOLIDAY THEME  (colours via data-theme, effects via CSS animation)
+   ===================================================================== */
+function themeKey() { return THEMES[state.settings.holiday_theme] ? state.settings.holiday_theme : "none"; }
+
+function applyTheme() {
+  const key = themeKey(), t = THEMES[key];
+  document.documentElement.dataset.theme = key;
+
+  // Promo banner
+  const promo = $("#promo"), text = (state.settings.holiday_promo || "").trim();
+  if (key !== "none" && text) { promo.textContent = text; promo.hidden = false; }
+  else { promo.hidden = true; promo.textContent = ""; }
+
+  // Browser address-bar colour follows the theme
+  setTimeout(() => {
+    const c = getComputedStyle(document.documentElement).getPropertyValue("--brand").trim().split(/\s+/).map(Number);
+    if (c.length === 3) $("#metaTheme").content = "#" + c.map(n => n.toString(16).padStart(2, "0")).join("");
+  }, 0);
+
+  buildFx(t.fx);
+}
+
+// Draws the falling/rising pieces once; the movement itself is pure CSS.
+let fxKind = null;
+function buildFx(kind) {
+  if (kind === fxKind) return;           // don't restart the animation if nothing changed
+  fxKind = kind;
+  const layer = $("#fx"); layer.innerHTML = "";
+  if (!kind) return;
+  const glyph = { snow: "❄", hearts: "♥", confetti: "■", spooky: "🦇" }[kind];
+  const spooky = ["🦇", "🎃", "👻", "🦇"];
+  const palette = ["#d4a017", "#1e2446", "#c0392b", "#2f7d4b", "#e08a1e"];
+  const n = (window.innerWidth < 640 ? 12 : 22) * (kind === "spooky" ? 0.7 : 1) | 0;   // fewer pieces on phones (emoji are heavier)
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement("span");
+    s.className = "fx-item fx-" + kind;
+    s.textContent = kind === "spooky" ? spooky[i % spooky.length] : glyph;
+    s.style.cssText =
+      `--x:${rand(0, 100).toFixed(1)}vw;--s:${rand(11, 22).toFixed(0)}px;--o:${rand(.45, .9).toFixed(2)};` +
+      `--t:${rand(9, 17).toFixed(1)}s;--d:-${rand(0, 17).toFixed(1)}s;--dx:${rand(-50, 50).toFixed(0)}px;--r:${rand(-360, 360).toFixed(0)}deg;` +
+      (kind === "confetti" ? `color:${palette[i % palette.length]};font-size:${rand(7, 12).toFixed(0)}px;` : "") +
+      (kind === "spooky" ? `font-size:${rand(16, 24).toFixed(0)}px;--r:${rand(-25, 25).toFixed(0)}deg;--t:${rand(12, 20).toFixed(1)}s;` : "");
+    frag.appendChild(s);
+  }
+  layer.appendChild(frag);
+}
+
+/* =====================================================================
+   DATA LOADING (+ live sync)
+   --------------------------------------------------------------------- */
+const CACHE_KEY = "shop_cache_v1";
+function readCache()  { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch { return null; } }
+function writeCache() { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ p: state.products, s: state.settings })); } catch {} }
+
+async function loadSettings() {
+  if (!DEMO && !sb) throw new Error("Supabase library did not load");
+  if (DEMO) {
+    const t = new URLSearchParams(location.search).get("theme");       // ?theme=christmas to preview
+    if (t && THEMES[t]) state.settings = { holiday_theme: t, holiday_promo: THEMES[t].promo };
+    return;
+  }
+  const { data, error } = await sb.from("settings").select("holiday_theme,holiday_promo").eq("id", 1).maybeSingle();
+  if (error) throw error;
+  if (data) state.settings = data;
+}
+
+async function loadProducts() {
+  if (DEMO) { state.products = DEMO_PRODUCTS.slice(); return; }
+  const { data, error } = await sb.from("products").select("*").order("created_at", { ascending: false });
+  if (error) throw error;
+  state.products = data || [];
+}
+
+async function loadAll(showSkeleton) {
+  if (showSkeleton) { state.loaded = false; renderRoute(); }
+  try {
+    await Promise.all([loadSettings(), loadProducts()]);
+    state.error = ""; state.loaded = true; writeCache();
+  } catch (e) {
+    console.error(e);
+    state.error = "We couldn't load the menu. Please check your internet and try again.";
+    state.loaded = true;
+  }
+  applyTheme();
+  renderRoute();
+}
+
+// Live updates: when the owner changes the theme or a product, every open page updates.
+function startRealtime() {
+  if (DEMO || !sb) return;
+  let t;
+  const refetch = () => { clearTimeout(t); t = setTimeout(() => loadAll(false), 350); };
+  try {
+    sb.channel("shop-sync")
+      .on("postgres_changes", { event: "*", schema: "public", table: "settings" }, payload => {
+        if (payload.new && payload.new.holiday_theme) {
+          state.settings = { holiday_theme: payload.new.holiday_theme, holiday_promo: payload.new.holiday_promo || "" };
+          applyTheme(); renderRoute();
+        } else refetch();
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "products" }, refetch)
+      .subscribe();
+  } catch (e) { console.warn("Realtime not available", e); }
+  // Backup for flaky mobile connections: refresh when the tab becomes visible again.
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && !state.session) loadAll(false); });
+}
+
+/* =====================================================================
+   STOREFRONT
+   --------------------------------------------------------------------- */
+function categories() {
+  const extra = [...new Set(state.products.map(p => p.category))].filter(c => !CONFIG.CATEGORIES.includes(c));
+  return ["All", ...CONFIG.CATEGORIES, ...extra];
+}
+function placeholder(cat, cls = "") {
+  return `<div class="${cls} flex items-center justify-center bg-gradient-to-br from-soft to-white text-5xl" aria-hidden="true">${CONFIG.CATEGORY_EMOJI[cat] || CONFIG.LOGO_EMOJI}</div>`;
+}
+function orderLink(p) {
+  const msg = p.in_stock
+    ? `Hi ${CONFIG.BUSINESS_NAME}! I'd like to order: ${p.title} (${money(p.price)}). Qty: 1`
+    : `Hi ${CONFIG.BUSINESS_NAME}! Will "${p.title}" be available again soon?`;
+  return { msg, href: `https://m.me/${encodeURIComponent(CONFIG.MESSENGER_PAGE)}?text=${encodeURIComponent(msg)}` };
+}
+
+function cardHTML(p) {
+  const out = !p.in_stock, t = THEMES[themeKey()], o = orderLink(p);
+  const img = safeUrl(p.image_url)
+    ? `<img src="${esc(p.image_url)}" alt="${esc(p.title)}" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover ${out ? "grayscale opacity-60" : ""}">`
+    : placeholder(p.category, "absolute inset-0");
+  const stock = out
+    ? `<span class="rounded-full bg-ink/70 text-white text-[11px] font-bold px-2.5 py-1 backdrop-blur-sm">Sold Out</span>`
+    : `<span class="rounded-full bg-[#2f7d4b] text-white text-[11px] font-bold px-2.5 py-1">In Stock</span>`;
+  const seasonal = p.is_seasonal && t.badge && !out
+    ? `<span class="absolute bottom-2 left-2 rounded-full bg-white/95 text-brandd text-[11px] font-bold px-2.5 py-1 shadow">${esc(t.badge)}</span>` : "";
+  return `
+  <article class="card ${out ? "card-out" : ""} overflow-hidden flex flex-col">
+    <div class="relative aspect-[3/2] bg-soft">
+      ${img}
+      <div class="absolute top-2 left-2">${stock}</div>
+      ${seasonal}
+    </div>
+    <div class="p-3 flex-1 flex flex-col">
+      <h3 class="font-display font-bold text-[1.02rem] leading-snug">${esc(p.title)}</h3>
+      <p class="price font-bold mt-0.5">${money(p.price)}</p>
+      <p class="desc text-sm text-ink/70 mt-1 line-clamp-2 flex-1">${esc(p.description)}</p>
+      <a href="${esc(o.href)}" target="_blank" rel="noopener" data-order="${esc(o.msg)}"
+         class="btn ${out ? "btn-ghost" : "btn-brand"} mt-3 w-full !min-h-[42px] !px-2 !text-[.8rem] text-center leading-tight">
+        ${out ? "Ask about restock" : "Order via Messenger"}
+      </a>
+    </div>
+  </article>`;
+}
+
+/* ---------- "Fresh today" strip: products the owner ticked "Show in Fresh today" ---------- */
+function renderFeatured() {
+  const box = $("#featured"); if (!box) return;
+  const list = state.products.filter(p => p.is_featured && p.in_stock).slice(0, 8);
+  if (!state.loaded || !list.length || state.q.trim() || state.cat !== "All") { box.innerHTML = ""; return; }
+  box.innerHTML = `
+    <section aria-label="${esc(CONFIG.FEATURED_TITLE)}" class="pt-5">
+      <h2 class="sec font-display font-bold text-xl mb-2.5">${SPRIG}<span>${esc(CONFIG.FEATURED_TITLE)}</span><i></i></h2>
+      <div class="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-4 px-4 pb-1">
+        ${list.map(p => { const o = orderLink(p); return `
+          <a href="${esc(o.href)}" target="_blank" rel="noopener" data-order="${esc(o.msg)}" class="snap-start shrink-0 w-[31%] min-w-[104px] max-w-[190px] block">
+            <div class="relative aspect-[4/3] rounded-2xl overflow-hidden bg-soft shadow-[0_2px_8px_rgba(60,40,20,.15)]">
+              ${safeUrl(p.image_url) ? `<img src="${esc(p.image_url)}" alt="" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover">` : placeholder(p.category, "absolute inset-0")}
+            </div>
+            <p class="font-display font-bold text-center text-[.9rem] leading-tight mt-1.5">${esc(p.title)}</p>
+            <p class="text-center font-bold text-[.9rem]">${money(p.price)}</p>
+          </a>`; }).join("")}
+      </div>
+    </section>`;
+}
+
+/* ---------- Opening hours chip ---------- */
+function openStatus() {
+  const h = CONFIG.HOURS; if (!h) return null;
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", { timeZone: h.timezone || "Asia/Manila", weekday: "short", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date());
+    const get = t => (parts.find(x => x.type === t) || {}).value;
+    const wd = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[get("weekday")];
+    const mins = (+get("hour") % 24) * 60 + +get("minute");
+    const [oh, om] = h.open.split(":").map(Number), [ch, cm] = h.close.split(":").map(Number);
+    const fmt = (H, M) => `${H % 12 || 12}${M ? ":" + String(M).padStart(2, "0") : ""} ${H >= 12 ? "PM" : "AM"}`;
+    const days = h.days || [0, 1, 2, 3, 4, 5, 6];
+    if (!days.includes(wd)) return { open: false, text: "Closed today" };
+    if (mins >= oh * 60 + om && mins < ch * 60 + cm) return { open: true, text: `Open now · until ${fmt(ch, cm)}` };
+    return { open: false, text: `Closed · opens ${fmt(oh, om)}` };
+  } catch { return null; }
+}
+function updateOpenChip() {
+  const el = $("#openChip"); if (!el) return;
+  const st = openStatus();
+  if (!st) { el.hidden = true; return; }
+  el.hidden = false; el.className = "open-chip" + (st.open ? "" : " closed");
+  el.innerHTML = `<i></i>${esc(st.text)}`;
+}
+setInterval(updateOpenChip, 60000);
+
+function filtered() {
+  const q = state.q.trim().toLowerCase();
+  const list = state.products.filter(p =>
+    (state.cat === "All" || p.category === state.cat) &&
+    (!q || p.title.toLowerCase().includes(q) || (p.description || "").toLowerCase().includes(q)));
+  // In-stock first, then newest (the query already returns newest first)
+  return list.sort((a, b) => Number(b.in_stock) - Number(a.in_stock));
+}
+
+const ICON_ALL = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>`;
+function renderTabs() {
+  $("#tabs").innerHTML = categories().map(c => {
+    const icon = c === "All" ? ICON_ALL : `<span aria-hidden="true">${esc(CONFIG.CATEGORY_EMOJI[c] || "🍽️")}</span>`;
+    return `<button class="chip" data-cat="${esc(c)}" aria-pressed="${c === state.cat}">${icon}${esc(c)}</button>`;
+  }).join("");
+}
+
+function renderGrid() {
+  const g = $("#grid");
+  renderFeatured();
+  if (!state.loaded) {
+    g.innerHTML = Array.from({ length: 6 }, () => `<div class="card overflow-hidden"><div class="skel aspect-[4/3]"></div><div class="p-3 space-y-2"><div class="skel h-4 w-3/4 rounded"></div><div class="skel h-4 w-1/3 rounded"></div><div class="skel h-10 rounded-xl"></div></div></div>`).join("");
+    return;
+  }
+  if (state.error && !state.products.length) {
+    g.innerHTML = `<div class="col-span-full card p-6 text-center"><p class="mb-4">${esc(state.error)}</p><button class="btn btn-brand" data-act="retry">Try again</button></div>`;
+    return;
+  }
+  const list = filtered();
+  g.innerHTML = list.length ? list.map(cardHTML).join("")
+    : `<div class="col-span-full card p-8 text-center text-ink/70"><p class="text-4xl mb-2">🔍</p><p>Nothing found${state.q ? ` for “${esc(state.q)}”` : ""}. Try another word or category.</p></div>`;
+}
+
+const SPRIG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 6l9-3M3 12h13M5 18l9 3"/></svg>`;
+const LEAF_SVG = `<svg class="leaf %s" viewBox="0 0 120 110" aria-hidden="true"><g fill="currentColor"><path d="M6 104C34 78 62 52 110 10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M28 80c-12-6-16-20-12-32 14 2 24 12 26 24-4 4-9 7-14 8z"/><path d="M48 64c-2-14 6-26 18-31 6 12 2 25-8 33-3 0-7-1-10-2z"/><path d="M70 44c-8-10-8-24 0-34 12 6 17 19 12 32-4 3-8 3-12 2z"/><path d="M22 96c10-2 22 2 28 12-10 4-22 2-30-4-1-3 0-6 2-8z"/><path d="M52 84c10-4 22-1 30 7-8 8-20 10-30 4-2-3-2-7 0-11z"/></g></svg>`;
+const LOGO_SVG = `<svg class="logo-mark" viewBox="0 0 124 76" aria-hidden="true">
+  <defs><linearGradient id="gcr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0b24a"/><stop offset="1" stop-color="#c97a22"/></linearGradient></defs>
+  <path d="M92 17c-5-5 4-8-1-14M102 17c-5-5 4-8-1-14" stroke="rgb(176 82 36)" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M112 34h4a8 8 0 0 1 0 17h-8" fill="none" stroke="#6b3f22" stroke-width="5" stroke-linecap="round"/>
+  <path d="M74 28h40v19c0 12-9 21-20 21s-20-9-20-21z" fill="#7a4a2a"/>
+  <ellipse cx="94" cy="28" rx="20" ry="5" fill="#a86b3c"/>
+  <g fill="url(#gcr)" stroke="#a45f17" stroke-width="1.2">
+    <ellipse cx="14" cy="56" rx="10" ry="6" transform="rotate(-48 14 56)"/>
+    <ellipse cx="25" cy="44" rx="12" ry="8.500" transform="rotate(-30 25 44)"/>
+    <ellipse cx="42" cy="38" rx="14" ry="11"/>
+    <ellipse cx="58" cy="45" rx="12" ry="8.500" transform="rotate(30 58 45)"/>
+    <ellipse cx="68" cy="58" rx="10" ry="6" transform="rotate(48 68 58)"/>
+  </g>
+  <g stroke="#a45f17" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".7">
+    <path d="M30 34c2 5 2 10 0 15"/><path d="M42 28v21"/><path d="M54 34c-2 5-2 10 0 15"/>
+  </g>
+</svg>`;
+
+function logoHTML() {
+  const L = CONFIG.LOGO;
+  if (safeUrl(L)) return `<img src="${esc(L)}" alt="" class="logo-mark" style="max-height:76px;width:auto">`;
+  if (L === "bakery") return LOGO_SVG;
+  return `<div class="mx-auto h-16 w-16 rounded-full bg-soft flex items-center justify-center text-3xl shadow-inner" aria-hidden="true">${esc(CONFIG.LOGO_EMOJI)}</div>`;
+}
+
+function renderStore() {
+  const v = $("#storeView");
+  if (!$("#grid", v)) {   // build the page frame once; later only the tabs and grid change
+    v.innerHTML = `
+      <header class="hero">
+        ${LEAF_SVG.replace("%s", "leaf-l")}${LEAF_SVG.replace("%s", "leaf-r")}
+        ${logoHTML()}
+        <h1 class="font-display font-bold text-[2rem] sm:text-4xl leading-tight mt-1">${esc(CONFIG.BUSINESS_NAME)}</h1>
+        <p class="text-ink/75 mt-1 max-w-md mx-auto text-balance">${esc(CONFIG.TAGLINE)}</p>
+        <div class="mt-3"><span id="openChip" class="open-chip" hidden></span></div>
+      </header>
+
+      <div class="sticky top-0 z-20 -mx-4 px-4 py-2.5 bg-bg/90 backdrop-blur border-b border-ink/5">
+        <label class="searchbox block">
+          <span class="sr-only">Search the menu</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.500-3.500"/></svg>
+          <input id="search" type="search" class="field" placeholder="Search cakes, pastries, drinks…" autocomplete="off" enterkeyhint="search">
+        </label>
+        <div id="tabs" class="flex gap-2 overflow-x-auto no-scrollbar pt-2.5 pb-0.5" role="group" aria-label="Categories"></div>
+      </div>
+
+      <div id="featured"></div>
+
+      <h2 class="sec font-display font-bold text-xl pt-6 pb-1">${SPRIG}<span>${esc(CONFIG.MENU_TITLE)}</span><i></i></h2>
+      <section id="grid" class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 pt-2" aria-live="polite"></section>`;
+    $("#search", v).value = state.q;
+  }
+  updateOpenChip(); renderTabs(); renderGrid();
+}
+
+/* =====================================================================
+   ADMIN
+   --------------------------------------------------------------------- */
+function renderAdmin() {
+  const v = $("#adminView");
+  const head = (right = "") => `
+    <header class="pt-6 pb-3 flex items-center justify-between gap-3">
+      <h1 class="font-display font-bold text-2xl">Admin</h1>${right}
+    </header>`;
+
+  if (DEMO || !sb) {
+    v.innerHTML = head() + `<div class="card p-5"><p class="font-bold mb-1">${DEMO ? "Demo mode" : "Can't connect"}</p>
+      <p class="text-ink/80 text-sm">${DEMO ? "Add your Supabase URL and key in the <code>CONFIG</code> block at the top of the script to turn on the admin panel." : "The Supabase library did not load. Check your internet and reload."}</p></div>`;
+    return;
+  }
+  if (!state.session) {
+    v.innerHTML = head() + `
+      <form id="loginForm" class="card p-5 space-y-4 max-w-md mx-auto" autocomplete="on">
+        <p class="text-ink/70 text-sm">Shop owner login</p>
+        <div><label class="label" for="em">Email</label><input id="em" name="email" type="email" class="field" required autocomplete="username" inputmode="email" value="${esc(state.loginEmail)}"></div>
+        <div><label class="label" for="pw">Password</label><input id="pw" name="password" type="password" class="field" required autocomplete="current-password"></div>
+        <p id="loginErr" class="text-sm text-red-700 font-medium" role="alert">${esc(state.loginError)}</p>
+        <button class="btn btn-brand w-full" ${state.authBusy ? "disabled" : ""}>${state.authBusy ? "Signing in…" : "Log in"}</button>
+      </form>`;
+    return;
+  }
+  if (!state.isAdmin) {
+    v.innerHTML = head() + `<div class="card p-5 max-w-md mx-auto text-center space-y-3">
+      <p class="font-bold">This account is not an admin.</p>
+      <p class="text-sm text-ink/70">Ask the site owner to add it to the <code>admins</code> table (see setup.sql, step 6).</p>
+      <button class="btn btn-ghost" data-act="logout">Log out</button></div>`;
+    return;
+  }
+
+  // ---- Dashboard ----
+  const cur = themeKey();
+  const themeBtns = Object.entries(THEMES).map(([k, t]) => `
+    <button class="theme-btn" data-theme-set="${k}" aria-pressed="${k === cur}">
+      <span class="text-2xl" aria-hidden="true">${t.emoji}</span><span>${esc(t.label)}</span>
+    </button>`).join("");
+
+  const rows = state.products.map(p => `
+    <li class="py-3 border-t border-ink/10 first:border-t-0">
+      <div class="flex gap-3 items-center">
+        ${safeUrl(p.image_url)
+          ? `<img src="${esc(p.image_url)}" alt="" class="h-14 w-14 rounded-xl object-cover flex-none ${p.in_stock ? "" : "grayscale opacity-60"}" loading="lazy">`
+          : placeholder(p.category, "h-14 w-14 rounded-xl flex-none text-2xl")}
+        <div class="min-w-0 flex-1">
+          <p class="font-bold truncate">${esc(p.title)}</p>
+          <p class="text-sm text-ink/70 truncate">${money(p.price)} · ${esc(p.category)}${p.is_featured ? " · ⭐" : ""}${p.is_seasonal ? " · 🎁" : ""}</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 mt-2.5">
+        <button class="switch" role="switch" aria-checked="${p.in_stock}" aria-label="In stock: ${esc(p.title)}" data-act="stock" data-id="${esc(p.id)}"></button>
+        <span class="text-sm font-bold whitespace-nowrap ${p.in_stock ? "text-[#2f7d4b]" : "text-ink/60"} flex-1">${p.in_stock ? "In Stock" : "Sold Out"}</span>
+        <button class="btn btn-ghost !min-h-[40px] !px-3" data-act="edit" data-id="${esc(p.id)}">Edit</button>
+        <button class="btn btn-danger !min-h-[40px] !px-3" data-act="del" data-id="${esc(p.id)}" aria-label="Delete ${esc(p.title)}">Delete</button>
+      </div>
+    </li>`).join("");
+
+  v.innerHTML = head(`<button class="btn btn-ghost !min-h-[40px]" data-act="logout">Log out</button>`) + `
+    <section class="card p-4 mb-4">
+      <h2 class="font-display font-bold text-lg">Holiday theme</h2>
+      <p class="text-sm text-ink/70 mb-3">One tap changes the store for every visitor.</p>
+      <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">${themeBtns}</div>
+      <label class="label mt-4" for="promoText">Promo banner text</label>
+      <div class="flex gap-2">
+        <input id="promoText" class="field" maxlength="200" value="${esc(state.settings.holiday_promo)}" placeholder="e.g. Pre-order your holiday cakes!">
+        <button class="btn btn-brand" data-act="savePromo">Save</button>
+      </div>
+      <p class="text-xs text-ink/60 mt-1.5">Shown at the top of the store while a holiday theme is on.</p>
+    </section>
+
+    <section class="card p-4 mb-8">
+      <div class="flex items-center justify-between gap-3 mb-1">
+        <h2 class="font-display font-bold text-lg">Products <span class="text-ink/50 font-sans text-sm font-medium">(${state.products.length})</span></h2>
+        <button class="btn btn-brand" data-act="add">+ Add</button>
+      </div>
+      <ul>${rows || `<li class="py-6 text-center text-ink/60">No products yet. Tap “+ Add”.</li>`}</ul>
+    </section>`;
+}
+
+/* ---------- Admin: theme + promo ---------- */
+async function saveSettings(patch) {
+  const next = { ...state.settings, ...patch };
+  const { error } = await sb.from("settings").upsert({ id: 1, ...next, updated_at: new Date().toISOString() });
+  if (error) { console.error(error); toast("Couldn't save. Are you logged in as admin?", "err"); return false; }
+  state.settings = next; writeCache(); applyTheme(); renderRoute();
+  return true;
+}
+
+async function setTheme(key) {
+  if (!THEMES[key]) return;
+  const defaults = Object.values(THEMES).map(t => t.promo);
+  const typed = ($("#promoText")?.value ?? state.settings.holiday_promo).trim();
+  // If the banner is empty or still a built-in message, swap in the new theme's message.
+  const promo = (!typed || defaults.includes(typed)) ? THEMES[key].promo : typed;
+  if (await saveSettings({ holiday_theme: key, holiday_promo: promo }))
+    toast(key === "none" ? "Holiday theme turned off" : `${THEMES[key].label} theme is live`);
+}
+
+/* ---------- Admin: image compression (in the browser) ---------- */
+async function loadBitmap(file) {
+  try { return await createImageBitmap(file, { imageOrientation: "from-image" }); }
+  catch {
+    return new Promise((res, rej) => {                       // fallback for older browsers
+      const url = URL.createObjectURL(file), im = new Image();
+      im.onload = () => { URL.revokeObjectURL(url); res(im); };
+      im.onerror = () => { URL.revokeObjectURL(url); rej(new Error("That file isn't a readable image.")); };
+      im.src = url;
+    });
+  }
+}
+async function compressImage(file) {
+  if (!/^image\//.test(file.type)) throw new Error("Please choose an image file.");
+  const bmp = await loadBitmap(file);
+  const w0 = bmp.width, h0 = bmp.height;
+  const scale = Math.min(1, CONFIG.IMAGE_MAX_WIDTH / w0);           // never enlarge
+  const w = Math.max(1, Math.round(w0 * scale)), h = Math.max(1, Math.round(h0 * scale));
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);                 // PNG transparency -> white
+  ctx.drawImage(bmp, 0, 0, w, h);
+  if (bmp.close) bmp.close();
+  const blob = await new Promise((res, rej) =>
+    c.toBlob(b => b ? res(b) : rej(new Error("Couldn't compress that image.")), "image/jpeg", CONFIG.IMAGE_QUALITY));
+  return { blob, w, h };
+}
+
+/* ---------- Admin: add / edit sheet ---------- */
+let editing = null;      // product being edited, or null when adding
+let pickedImage = null;  // { blob, w, h } after compression
+
+function openSheet(product) {
+  editing = product || null; pickedImage = null;
+  const p = product || { title: "", price: "", category: CONFIG.CATEGORIES[0], description: "", in_stock: true, is_seasonal: false, is_featured: false };
+  const cats = [...new Set([...CONFIG.CATEGORIES, p.category])];
+  $("#sheetBody").innerHTML = `
+    <div class="flex items-center justify-between mb-3">
+      <h2 id="sheetTitle" class="font-display font-bold text-xl">${product ? "Edit product" : "Add product"}</h2>
+      <button class="btn btn-ghost !min-h-[40px]" data-act="closeSheet" type="button" aria-label="Close">✕</button>
+    </div>
+    <form id="productForm" class="space-y-3.5">
+      <div><label class="label" for="f_title">Title</label><input id="f_title" class="field" maxlength="120" required value="${esc(p.title)}"></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="label" for="f_price">Price (₱)</label><input id="f_price" class="field" type="number" inputmode="decimal" min="0" step="0.01" required value="${esc(p.price)}"></div>
+        <div><label class="label" for="f_cat">Category</label>
+          <select id="f_cat" class="field">${cats.map(c => `<option ${c === p.category ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></div>
+      </div>
+      <div><label class="label" for="f_desc">Short description</label><textarea id="f_desc" class="field" rows="3" maxlength="600">${esc(p.description)}</textarea></div>
+      <div>
+        <label class="label" for="f_img">Photo ${product && product.image_url ? "(leave empty to keep the current one)" : "(optional)"}</label>
+        <input id="f_img" type="file" accept="image/*" class="field !py-2.5 file:mr-3 file:rounded-lg file:border-0 file:bg-soft file:px-3 file:py-1.5 file:font-bold">
+        <div id="imgPreview" class="mt-2 flex items-center gap-3 text-sm text-ink/70">
+          ${product && safeUrl(product.image_url) ? `<img src="${esc(product.image_url)}" alt="" class="h-16 w-16 rounded-xl object-cover"><span>Current photo</span>` : ""}
+        </div>
+      </div>
+      <label class="flex items-center gap-3 min-h-[44px]"><input type="checkbox" id="f_stock" class="h-5 w-5 accent-green-700" ${p.in_stock ? "checked" : ""}> <span class="font-medium">In stock</span></label>
+      <label class="flex items-center gap-3 min-h-[44px]"><input type="checkbox" id="f_feat" class="h-5 w-5 accent-brand" ${p.is_featured ? "checked" : ""}> <span class="font-medium">Show in “${esc(CONFIG.FEATURED_TITLE)}” <span class="text-ink/60 font-normal">(top strip)</span></span></label>
+      <label class="flex items-center gap-3 min-h-[44px]"><input type="checkbox" id="f_seas" class="h-5 w-5 accent-brand" ${p.is_seasonal ? "checked" : ""}> <span class="font-medium">Holiday special <span class="text-ink/60 font-normal">(shows a seasonal badge)</span></span></label>
+      <p id="formErr" class="text-sm text-red-700 font-medium" role="alert"></p>
+      <div class="flex gap-2 pt-1">
+        <button type="button" class="btn btn-ghost flex-1" data-act="closeSheet">Cancel</button>
+        <button class="btn btn-brand flex-[2]" id="saveBtn">${product ? "Save changes" : "Add product"}</button>
+      </div>
+    </form>`;
+  $("#sheet").hidden = false;
+  document.body.style.overflow = "hidden";
+  setTimeout(() => $("#f_title")?.focus(), 50);
+}
+function closeSheet() { $("#sheet").hidden = true; $("#sheetBody").innerHTML = ""; document.body.style.overflow = ""; editing = null; pickedImage = null; }
+
+async function onPickImage(input) {
+  const prev = $("#imgPreview"), file = input.files[0];
+  pickedImage = null;
+  if (!file) return;
+  prev.textContent = "Compressing…";
+  try {
+    pickedImage = await compressImage(file);
+    const url = URL.createObjectURL(pickedImage.blob);
+    prev.innerHTML = `<img src="${url}" alt="" class="h-16 w-16 rounded-xl object-cover"><span>${pickedImage.w}×${pickedImage.h}px · ${Math.max(1, Math.round(pickedImage.blob.size / 1024))} KB (was ${Math.max(1, Math.round(file.size / 1024))} KB)</span>`;
+  } catch (e) { prev.textContent = ""; $("#formErr").textContent = e.message; input.value = ""; }
+}
+
+async function saveProduct(ev) {
+  ev.preventDefault();
+  const err = $("#formErr"), btn = $("#saveBtn"); err.textContent = "";
+  const title = $("#f_title").value.trim(), price = parseFloat($("#f_price").value);
+  if (!title) { err.textContent = "Please enter a title."; return; }
+  if (!Number.isFinite(price) || price < 0 || price > 99999999) { err.textContent = "Please enter a valid price."; return; }
+
+  const row = {
+    title, price, category: $("#f_cat").value, description: $("#f_desc").value.trim(),
+    in_stock: $("#f_stock").checked, is_seasonal: $("#f_seas").checked, is_featured: $("#f_feat").checked
+  };
+  btn.disabled = true; btn.textContent = "Saving…";
+  let uploadedPath = null;
+  try {
+    // 1) upload the (already compressed) photo
+    if (pickedImage) {
+      uploadedPath = `products/${crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2)}.jpg`;
+      const up = await sb.storage.from(CONFIG.STORAGE_BUCKET).upload(uploadedPath, pickedImage.blob,
+        { contentType: "image/jpeg", cacheControl: "31536000", upsert: false });
+      if (up.error) throw up.error;
+      row.image_url = sb.storage.from(CONFIG.STORAGE_BUCKET).getPublicUrl(uploadedPath).data.publicUrl;
+      row.image_path = uploadedPath;
+    }
+    // 2) save the row
+    const q = editing ? sb.from("products").update(row).eq("id", editing.id) : sb.from("products").insert(row);
+    const { error } = await q;
+    if (error) throw error;
+    // 3) editing with a new photo: remove the old file
+    if (editing && uploadedPath && editing.image_path) {
+      const rm = await sb.storage.from(CONFIG.STORAGE_BUCKET).remove([editing.image_path]);
+      if (rm.error) console.warn("Old photo not removed", rm.error);
+    }
+    toast(editing ? "Product updated" : "Product added");
+    closeSheet(); await loadAll(false);
+  } catch (e) {
+    console.error(e);
+    if (uploadedPath) sb.storage.from(CONFIG.STORAGE_BUCKET).remove([uploadedPath]).catch(() => {});  // tidy up
+    err.textContent = /is_featured/.test(e.message || "")
+      ? "Please run the latest setup.sql in Supabase first (it adds the new “Fresh today” option)."
+      : "Couldn't save: " + (e.message || "unknown error");
+    btn.disabled = false; btn.textContent = editing ? "Save changes" : "Add product";
+  }
+}
+
+/* ---------- Admin: stock toggle, delete ---------- */
+async function toggleStock(id) {
+  const p = state.products.find(x => x.id === id); if (!p) return;
+  const next = !p.in_stock;
+  p.in_stock = next; renderAdmin();                           // instant feedback
+  const { error } = await sb.from("products").update({ in_stock: next }).eq("id", id);
+  if (error) { p.in_stock = !next; renderAdmin(); toast("Couldn't update stock", "err"); return; }
+  writeCache(); toast(next ? "Marked In Stock" : "Marked Sold Out");
+}
+
+async function deleteProduct(id) {
+  const p = state.products.find(x => x.id === id); if (!p) return;
+  if (!confirm(`Delete “${p.title}”? This also removes its photo.`)) return;
+  const { error } = await sb.from("products").delete().eq("id", id);
+  if (error) { console.error(error); toast("Couldn't delete", "err"); return; }
+  if (p.image_path) {
+    const rm = await sb.storage.from(CONFIG.STORAGE_BUCKET).remove([p.image_path]);
+    if (rm.error) { console.warn(rm.error); toast("Deleted, but the photo file could not be removed", "err"); }
+    else toast("Product deleted");
+  } else toast("Product deleted");
+  state.products = state.products.filter(x => x.id !== id);
+  writeCache(); renderAdmin();
+}
+
+/* ---------- Admin: login / logout ---------- */
+async function refreshAuth(session) {
+  state.session = session || null; state.isAdmin = false;
+  if (state.session) {
+    try { const { data } = await sb.rpc("is_admin"); state.isAdmin = data === true; } catch { state.isAdmin = false; }
+  }
+  renderRoute();
+}
+async function login(email, password) {
+  state.authBusy = true; state.loginError = ""; state.loginEmail = email; renderAdmin();   // keep the typed email if the password was wrong
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  state.authBusy = false;
+  if (error) { state.loginError = "Wrong email or password."; renderAdmin(); }
+  // On success, onAuthStateChange -> refreshAuth() redraws the dashboard.
+}
+
+/* =====================================================================
+   ROUTING + EVENTS
+   --------------------------------------------------------------------- */
+function renderRoute() {
+  const admin = location.hash === "#admin";
+  $("#storeView").hidden = admin; $("#adminView").hidden = !admin;
+  $("#adminLink").hidden = admin; $("#storeLink").hidden = !admin;
+  $("#fx").hidden = admin;                       // keep the admin screen calm and easy to read
+  $("#fab").hidden = admin;
+  if (admin) { if (document.activeElement?.id !== "promoText") renderAdmin(); } else renderStore();
+}
+
+document.addEventListener("click", async ev => {
+  const el = ev.target.closest("[data-act],[data-cat],[data-theme-set],[data-order]");
+  if (!el) {
+    if (ev.target.id === "sheet") closeSheet();                 // tap the dark area to close
+    return;
+  }
+  if (el.dataset.cat !== undefined) { state.cat = el.dataset.cat; renderTabs(); renderGrid(); return; }
+  if (el.dataset.themeSet) { await setTheme(el.dataset.themeSet); return; }
+  if (el.dataset.order) {
+    // Messenger can't always pre-fill text, so we also copy the message as a backup.
+    try { navigator.clipboard.writeText(el.dataset.order); toast("Order message copied. Paste it in Messenger if the box is empty."); } catch {}
+    return;                                                      // let the link open normally
+  }
+  switch (el.dataset.act) {
+    case "retry":      loadAll(true); break;
+    case "add":        openSheet(null); break;
+    case "edit":       openSheet(state.products.find(p => p.id === el.dataset.id)); break;
+    case "del":        deleteProduct(el.dataset.id); break;
+    case "stock":      toggleStock(el.dataset.id); break;
+    case "closeSheet": closeSheet(); break;
+    case "savePromo":  { const ok = await saveSettings({ holiday_promo: $("#promoText").value.trim() }); if (ok) toast("Banner saved"); break; }
+    case "logout":     await sb.auth.signOut(); break;
+  }
+});
+
+document.addEventListener("input", ev => {
+  if (ev.target.id === "search") { state.q = ev.target.value; renderGrid(); }
+});
+document.addEventListener("change", ev => { if (ev.target.id === "f_img") onPickImage(ev.target); });
+document.addEventListener("submit", ev => {
+  if (ev.target.id === "loginForm") { ev.preventDefault(); login($("#em").value.trim(), $("#pw").value); }
+  if (ev.target.id === "productForm") saveProduct(ev);
+});
+document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !$("#sheet").hidden) closeSheet(); });
+window.addEventListener("hashchange", () => { window.scrollTo(0, 0); renderRoute(); });
+
+/* =====================================================================
+   START
+   --------------------------------------------------------------------- */
+(async function init() {
+  document.title = `${CONFIG.BUSINESS_NAME} | Menu`;
+  $("#footText").textContent = CONFIG.FOOTER_TEXT;
+  $("#fab").href = `https://m.me/${encodeURIComponent(CONFIG.MESSENGER_PAGE)}`;
+  $("#footCopy").textContent = `© ${new Date().getFullYear()} ${CONFIG.BUSINESS_NAME}`;
+
+  // Paint instantly from the last visit (if any), then refresh from the server.
+  const c = readCache();
+  if (c && sb) { state.products = c.p || []; state.settings = c.s || state.settings; state.loaded = true; applyTheme(); }
+  renderRoute();
+
+  if (sb) {
+    const { data } = await sb.auth.getSession();
+    // (run later with setTimeout: Supabase advises not to call its API inside this callback)
+    sb.auth.onAuthStateChange((evt, session) => { if (evt !== "INITIAL_SESSION") setTimeout(() => refreshAuth(session), 0); });
+    await refreshAuth(data.session);
+  }
+  await loadAll(!c);
+  startRealtime();
+})();
+
+})();
+</script>
+</body>
+</html>

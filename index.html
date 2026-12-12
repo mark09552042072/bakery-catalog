@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#b05224" id="metaTheme">
+<meta name="theme-color" content="#5f783e" id="metaTheme">
 <title>Bakery &amp; Cafe Menu</title>
 <meta name="description" content="Browse our fresh bakes and drinks. Order via Messenger.">
 
@@ -39,15 +39,16 @@
   :root {
     --bg: 255 248 240;      /* warm cream */
     --ink: 59 42 32;        /* espresso brown */
-    --brand: 176 82 36;     /* caramel / terracotta */
-    --brand-dark: 133 58 21;
-    --accent: 107 124 73;   /* sage green */
+    --brand: 95 120 62;     /* sage green (buttons, active chips) */
+    --brand-dark: 66 88 42;
+    --accent: 176 82 36;    /* caramel (small decorations) */
+    --leaf: 107 124 73;     /* leaf drawings in the header */
     --soft: 246 233 219;    /* light crust */
   }
-  [data-theme="christmas"]  { --bg: 255 250 246; --brand: 178 38 30; --brand-dark: 128 24 20; --accent: 31 107 58;  --soft: 251 232 226; }
-  [data-theme="valentines"] { --bg: 255 247 250; --brand: 196 40 96; --brand-dark: 148 26 70; --accent: 224 130 160; --soft: 253 232 240; }
-  [data-theme="halloween"]  { --bg: 255 248 240; --brand: 188 74 8; --brand-dark: 138 50 4; --accent: 98 52 140; --soft: 252 233 212; }
-  [data-theme="new_year"]   { --bg: 255 252 244; --brand: 138 98 10; --brand-dark: 96 68 6;   --accent: 30 36 70;   --soft: 247 238 214; }
+  [data-theme="christmas"]  { --bg: 255 250 246; --brand: 178 38 30; --brand-dark: 128 24 20; --accent: 31 107 58;  --soft: 251 232 226; --leaf: 31 107 58; }
+  [data-theme="valentines"] { --bg: 255 247 250; --brand: 196 40 96; --brand-dark: 148 26 70; --accent: 224 130 160; --soft: 253 232 240; --leaf: 214 120 150; }
+  [data-theme="halloween"]  { --bg: 255 248 240; --brand: 188 74 8; --brand-dark: 138 50 4; --accent: 98 52 140; --soft: 252 233 212; --leaf: 150 80 20; }
+  [data-theme="new_year"]   { --bg: 255 252 244; --brand: 138 98 10; --brand-dark: 96 68 6;   --accent: 30 36 70;   --soft: 247 238 214; --leaf: 160 120 30; }
 
   html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
   body { background: rgb(var(--bg)); color: rgb(var(--ink)); transition: background-color .4s; }
@@ -106,6 +107,39 @@
   @keyframes skel { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
   @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
 
+  /* ---------- Storefront look (screen 1) ---------- */
+  .hero { position: relative; overflow: hidden; margin: 0 -1rem; padding: 1.6rem 1rem 1.2rem; text-align: center; }
+  .hero::before { content: ""; position: absolute; inset: -30% -25% auto -25%; height: 130%; z-index: 0;
+    background: radial-gradient(55% 65% at 28% 40%, rgb(var(--soft)) 0, transparent 72%),
+                radial-gradient(45% 55% at 82% 28%, rgb(var(--soft) / .8) 0, transparent 72%); }
+  .hero > * { position: relative; z-index: 1; }
+  .hero > .leaf { position: absolute; z-index: 0; top: -4px; width: 104px; color: rgb(var(--leaf)); opacity: .9; pointer-events: none; }
+  .leaf-l { left: -16px; transform: rotate(-6deg); }
+  .leaf-r { right: -16px; transform: scaleX(-1) rotate(-6deg); }
+  .logo-mark { width: 118px; height: auto; margin: 0 auto; display: block; }
+  .open-chip { display: inline-flex; align-items: center; gap: .45rem; border-radius: 999px; padding: .32rem .85rem;
+               font-weight: 700; font-size: .82rem; background: rgb(var(--brand) / .15); color: rgb(var(--brand-dark)); }
+  .open-chip i { width: .55rem; height: .55rem; border-radius: 50%; background: currentColor; }
+  .open-chip.closed { background: rgb(var(--ink) / .08); color: rgb(var(--ink) / .75); }
+  .searchbox { position: relative; }
+  .searchbox svg { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); width: 1.2rem; height: 1.2rem; color: rgb(var(--ink) / .6); pointer-events: none; }
+  .searchbox .field { border-radius: 999px; padding-left: 2.8rem; background: rgb(255 255 255 / .9); box-shadow: 0 1px 3px rgba(60,40,20,.08); }
+  .chip { flex: none; display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: 0 1.05rem; border-radius: 999px;
+          font-weight: 700; font-size: .92rem; background: rgb(var(--soft)); color: rgb(var(--ink)); box-shadow: 0 1px 2px rgba(60,40,20,.1);
+          transition: background-color .2s, color .2s, transform .08s; }
+  .chip:active { transform: scale(.96); }
+  .chip[aria-pressed="true"] { background: rgb(var(--brand)); color: #fff; }
+  .chip svg { width: 1.05rem; height: 1.05rem; }
+  .sec { display: flex; align-items: center; gap: .55rem; }
+  .sec svg { width: 1.3rem; height: 1.3rem; flex: none; color: rgb(var(--accent)); }
+  .sec i { flex: 1; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgb(var(--accent) / .4), transparent); }
+  .card-out { background: #f2eee9; }
+  .card-out h3, .card-out .price, .card-out .desc { color: rgb(var(--ink) / .5); }
+  .fab { position: fixed; right: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 40; display: inline-flex; align-items: center;
+         gap: .5rem; min-height: 48px; padding: 0 1.1rem; border-radius: 999px; background: rgb(var(--brand)); color: #fff; font-weight: 700;
+         box-shadow: 0 6px 18px rgba(40,30,15,.28); transition: transform .08s; }
+  .fab:active { transform: scale(.96); }
+  .fab svg { width: 1.3rem; height: 1.3rem; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { scrollbar-width: none; }
   .pb-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
@@ -125,7 +159,7 @@
   <main id="adminView" hidden></main>
 </div>
 
-<footer class="w-full max-w-5xl mx-auto px-4 pt-8 pb-safe text-center text-sm text-ink/70">
+<footer class="w-full max-w-5xl mx-auto px-4 pt-8 pb-24 text-center text-sm text-ink/70">
   <p id="footText"></p>
   <p class="mt-2 text-xs">
     <span id="footCopy"></span>
@@ -133,6 +167,12 @@
     <a href="#" id="storeLink" class="underline" hidden>&larr; Back to store</a>
   </p>
 </footer>
+
+<!-- Floating "Message us" button (store only) -->
+<a id="fab" class="fab" href="#" target="_blank" rel="noopener" hidden>
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><circle cx="8" cy="11" r="1.3" fill="#fff"/><circle cx="12" cy="11" r="1.3" fill="#fff"/><circle cx="16" cy="11" r="1.3" fill="#fff"/></svg>
+  <span>Message us</span>
+</a>
 
 <!-- Add / Edit product bottom sheet -->
 <div id="sheet" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" hidden>
@@ -158,7 +198,11 @@ const CONFIG = {
   // ---- Brand ----------------------------------------------------------------
   BUSINESS_NAME: "Crumb & Cup",
   TAGLINE: "Fresh-baked every morning, brewed just for you.",
+  LOGO: "bakery",                // "bakery" = built-in croissant + cup drawing, "emoji" = use LOGO_EMOJI, or an https:// image link
   LOGO_EMOJI: "🥐",
+  // Opening hours for the green "Open now" chip (24-hour clock). Use HOURS: null to hide the chip.
+  HOURS: { open: "07:00", close: "19:00", days: [0, 1, 2, 3, 4, 5, 6], timezone: "Asia/Manila" },   // days: 0 = Sunday ... 6 = Saturday
+  FEATURED_TITLE: "Fresh today", MENU_TITLE: "Our menu",
   FOOTER_TEXT: "Open daily 7:00 AM – 7:00 PM · Your Street, Your City",
   MESSENGER_PAGE: "YourFacebookPageUsername",   // from facebook.com/<this part>  (opens m.me/<this part>)
 
@@ -228,10 +272,10 @@ const sb = (!DEMO && window.supabase) ? window.supabase.createClient(CONFIG.SUPA
 
 const DEMO_PRODUCTS = [
   { id: "d1", title: "Ube Cheese Pandesal (6 pcs)", price: 60,  category: "Pastries", description: "Soft, purple and gooey with melted cheese. Baked fresh every morning.", in_stock: true,  is_seasonal: false },
-  { id: "d2", title: "Butter Croissant",            price: 85,  category: "Pastries", description: "Flaky layers, golden butter, crisp outside and tender inside.",         in_stock: true,  is_seasonal: false },
-  { id: "d3", title: "Chocolate Moist Cake (8\")",  price: 650, category: "Cakes",    description: "Rich dark chocolate cake with fudge frosting. Good for 8-10 people.",  in_stock: true,  is_seasonal: true  },
+  { id: "d2", title: "Butter Croissant",            price: 85,  category: "Pastries", description: "Flaky layers, golden butter, crisp outside and tender inside.",         in_stock: true,  is_seasonal: false, is_featured: true },
+  { id: "d3", title: "Chocolate Moist Cake (8\")",  price: 650, category: "Cakes",    description: "Rich dark chocolate cake with fudge frosting. Good for 8-10 people.",  in_stock: true,  is_seasonal: true,  is_featured: true },
   { id: "d4", title: "Leche Flan Slice",            price: 95,  category: "Cakes",    description: "Silky caramel custard, made the traditional way.",                      in_stock: false, is_seasonal: false },
-  { id: "d5", title: "Iced Spanish Latte",          price: 140, category: "Drinks",   description: "Espresso, milk and sweet condensed milk over ice.",                     in_stock: true,  is_seasonal: false },
+  { id: "d5", title: "Iced Spanish Latte",          price: 140, category: "Drinks",   description: "Espresso, milk and sweet condensed milk over ice.",                     in_stock: true,  is_seasonal: false, is_featured: true },
   { id: "d6", title: "Hot Calamansi Tea",           price: 90,  category: "Drinks",   description: "Fresh calamansi with honey. Warm and zingy.",                           in_stock: true,  is_seasonal: true  }
 ];
 
@@ -376,28 +420,74 @@ function cardHTML(p) {
     ? `<img src="${esc(p.image_url)}" alt="${esc(p.title)}" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover ${out ? "grayscale opacity-60" : ""}">`
     : placeholder(p.category, "absolute inset-0");
   const stock = out
-    ? `<span class="rounded-full bg-ink/85 text-white text-[11px] font-bold px-2.5 py-1">Sold Out</span>`
+    ? `<span class="rounded-full bg-ink/70 text-white text-[11px] font-bold px-2.5 py-1 backdrop-blur-sm">Sold Out</span>`
     : `<span class="rounded-full bg-[#2f7d4b] text-white text-[11px] font-bold px-2.5 py-1">In Stock</span>`;
-  const seasonal = p.is_seasonal && t.badge
+  const seasonal = p.is_seasonal && t.badge && !out
     ? `<span class="absolute bottom-2 left-2 rounded-full bg-white/95 text-brandd text-[11px] font-bold px-2.5 py-1 shadow">${esc(t.badge)}</span>` : "";
   return `
-  <article class="card overflow-hidden flex flex-col">
-    <div class="relative aspect-[4/3] bg-soft">
+  <article class="card ${out ? "card-out" : ""} overflow-hidden flex flex-col">
+    <div class="relative aspect-[3/2] bg-soft">
       ${img}
       <div class="absolute top-2 left-2">${stock}</div>
       ${seasonal}
     </div>
     <div class="p-3 flex-1 flex flex-col">
       <h3 class="font-display font-bold text-[1.02rem] leading-snug">${esc(p.title)}</h3>
-      <p class="text-brand font-bold mt-0.5">${money(p.price)}</p>
-      <p class="text-sm text-ink/70 mt-1 line-clamp-2 flex-1">${esc(p.description)}</p>
+      <p class="price font-bold mt-0.5">${money(p.price)}</p>
+      <p class="desc text-sm text-ink/70 mt-1 line-clamp-2 flex-1">${esc(p.description)}</p>
       <a href="${esc(o.href)}" target="_blank" rel="noopener" data-order="${esc(o.msg)}"
-         class="btn ${out ? "btn-ghost" : "btn-brand"} mt-3 w-full !px-2 !text-[.8rem] text-center leading-tight">
+         class="btn ${out ? "btn-ghost" : "btn-brand"} mt-3 w-full !min-h-[42px] !px-2 !text-[.8rem] text-center leading-tight">
         ${out ? "Ask about restock" : "Order via Messenger"}
       </a>
     </div>
   </article>`;
 }
+
+/* ---------- "Fresh today" strip: products the owner ticked "Show in Fresh today" ---------- */
+function renderFeatured() {
+  const box = $("#featured"); if (!box) return;
+  const list = state.products.filter(p => p.is_featured && p.in_stock).slice(0, 8);
+  if (!state.loaded || !list.length || state.q.trim() || state.cat !== "All") { box.innerHTML = ""; return; }
+  box.innerHTML = `
+    <section aria-label="${esc(CONFIG.FEATURED_TITLE)}" class="pt-5">
+      <h2 class="sec font-display font-bold text-xl mb-2.5">${SPRIG}<span>${esc(CONFIG.FEATURED_TITLE)}</span><i></i></h2>
+      <div class="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-4 px-4 pb-1">
+        ${list.map(p => { const o = orderLink(p); return `
+          <a href="${esc(o.href)}" target="_blank" rel="noopener" data-order="${esc(o.msg)}" class="snap-start shrink-0 w-[31%] min-w-[104px] max-w-[190px] block">
+            <div class="relative aspect-[4/3] rounded-2xl overflow-hidden bg-soft shadow-[0_2px_8px_rgba(60,40,20,.15)]">
+              ${safeUrl(p.image_url) ? `<img src="${esc(p.image_url)}" alt="" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover">` : placeholder(p.category, "absolute inset-0")}
+            </div>
+            <p class="font-display font-bold text-center text-[.9rem] leading-tight mt-1.5">${esc(p.title)}</p>
+            <p class="text-center font-bold text-[.9rem]">${money(p.price)}</p>
+          </a>`; }).join("")}
+      </div>
+    </section>`;
+}
+
+/* ---------- Opening hours chip ---------- */
+function openStatus() {
+  const h = CONFIG.HOURS; if (!h) return null;
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", { timeZone: h.timezone || "Asia/Manila", weekday: "short", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date());
+    const get = t => (parts.find(x => x.type === t) || {}).value;
+    const wd = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[get("weekday")];
+    const mins = (+get("hour") % 24) * 60 + +get("minute");
+    const [oh, om] = h.open.split(":").map(Number), [ch, cm] = h.close.split(":").map(Number);
+    const fmt = (H, M) => `${H % 12 || 12}${M ? ":" + String(M).padStart(2, "0") : ""} ${H >= 12 ? "PM" : "AM"}`;
+    const days = h.days || [0, 1, 2, 3, 4, 5, 6];
+    if (!days.includes(wd)) return { open: false, text: "Closed today" };
+    if (mins >= oh * 60 + om && mins < ch * 60 + cm) return { open: true, text: `Open now · until ${fmt(ch, cm)}` };
+    return { open: false, text: `Closed · opens ${fmt(oh, om)}` };
+  } catch { return null; }
+}
+function updateOpenChip() {
+  const el = $("#openChip"); if (!el) return;
+  const st = openStatus();
+  if (!st) { el.hidden = true; return; }
+  el.hidden = false; el.className = "open-chip" + (st.open ? "" : " closed");
+  el.innerHTML = `<i></i>${esc(st.text)}`;
+}
+setInterval(updateOpenChip, 60000);
 
 function filtered() {
   const q = state.q.trim().toLowerCase();
@@ -408,15 +498,17 @@ function filtered() {
   return list.sort((a, b) => Number(b.in_stock) - Number(a.in_stock));
 }
 
+const ICON_ALL = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>`;
 function renderTabs() {
-  $("#tabs").innerHTML = categories().map(c => `
-    <button data-cat="${esc(c)}" aria-pressed="${c === state.cat}"
-      class="shrink-0 min-h-[40px] px-4 rounded-full text-sm font-bold border-2 transition
-             ${c === state.cat ? "bg-brand border-brand text-white" : "bg-white border-ink/10 text-ink hover:border-brand/50"}">${esc(c)}</button>`).join("");
+  $("#tabs").innerHTML = categories().map(c => {
+    const icon = c === "All" ? ICON_ALL : `<span aria-hidden="true">${esc(CONFIG.CATEGORY_EMOJI[c] || "🍽️")}</span>`;
+    return `<button class="chip" data-cat="${esc(c)}" aria-pressed="${c === state.cat}">${icon}${esc(c)}</button>`;
+  }).join("");
 }
 
 function renderGrid() {
   const g = $("#grid");
+  renderFeatured();
   if (!state.loaded) {
     g.innerHTML = Array.from({ length: 6 }, () => `<div class="card overflow-hidden"><div class="skel aspect-[4/3]"></div><div class="p-3 space-y-2"><div class="skel h-4 w-3/4 rounded"></div><div class="skel h-4 w-1/3 rounded"></div><div class="skel h-10 rounded-xl"></div></div></div>`).join("");
     return;
@@ -430,29 +522,61 @@ function renderGrid() {
     : `<div class="col-span-full card p-8 text-center text-ink/70"><p class="text-4xl mb-2">🔍</p><p>Nothing found${state.q ? ` for “${esc(state.q)}”` : ""}. Try another word or category.</p></div>`;
 }
 
+const SPRIG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 6l9-3M3 12h13M5 18l9 3"/></svg>`;
+const LEAF_SVG = `<svg class="leaf %s" viewBox="0 0 120 110" aria-hidden="true"><g fill="currentColor"><path d="M6 104C34 78 62 52 110 10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M28 80c-12-6-16-20-12-32 14 2 24 12 26 24-4 4-9 7-14 8z"/><path d="M48 64c-2-14 6-26 18-31 6 12 2 25-8 33-3 0-7-1-10-2z"/><path d="M70 44c-8-10-8-24 0-34 12 6 17 19 12 32-4 3-8 3-12 2z"/><path d="M22 96c10-2 22 2 28 12-10 4-22 2-30-4-1-3 0-6 2-8z"/><path d="M52 84c10-4 22-1 30 7-8 8-20 10-30 4-2-3-2-7 0-11z"/></g></svg>`;
+const LOGO_SVG = `<svg class="logo-mark" viewBox="0 0 124 76" aria-hidden="true">
+  <defs><linearGradient id="gcr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0b24a"/><stop offset="1" stop-color="#c97a22"/></linearGradient></defs>
+  <path d="M92 17c-5-5 4-8-1-14M102 17c-5-5 4-8-1-14" stroke="rgb(176 82 36)" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M112 34h4a8 8 0 0 1 0 17h-8" fill="none" stroke="#6b3f22" stroke-width="5" stroke-linecap="round"/>
+  <path d="M74 28h40v19c0 12-9 21-20 21s-20-9-20-21z" fill="#7a4a2a"/>
+  <ellipse cx="94" cy="28" rx="20" ry="5" fill="#a86b3c"/>
+  <g fill="url(#gcr)" stroke="#a45f17" stroke-width="1.2">
+    <ellipse cx="14" cy="56" rx="10" ry="6" transform="rotate(-48 14 56)"/>
+    <ellipse cx="25" cy="44" rx="12" ry="8.500" transform="rotate(-30 25 44)"/>
+    <ellipse cx="42" cy="38" rx="14" ry="11"/>
+    <ellipse cx="58" cy="45" rx="12" ry="8.500" transform="rotate(30 58 45)"/>
+    <ellipse cx="68" cy="58" rx="10" ry="6" transform="rotate(48 68 58)"/>
+  </g>
+  <g stroke="#a45f17" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".7">
+    <path d="M30 34c2 5 2 10 0 15"/><path d="M42 28v21"/><path d="M54 34c-2 5-2 10 0 15"/>
+  </g>
+</svg>`;
+
+function logoHTML() {
+  const L = CONFIG.LOGO;
+  if (safeUrl(L)) return `<img src="${esc(L)}" alt="" class="logo-mark" style="max-height:76px;width:auto">`;
+  if (L === "bakery") return LOGO_SVG;
+  return `<div class="mx-auto h-16 w-16 rounded-full bg-soft flex items-center justify-center text-3xl shadow-inner" aria-hidden="true">${esc(CONFIG.LOGO_EMOJI)}</div>`;
+}
+
 function renderStore() {
   const v = $("#storeView");
   if (!$("#grid", v)) {   // build the page frame once; later only the tabs and grid change
     v.innerHTML = `
-      <header class="pt-7 pb-4 text-center">
-        <div class="mx-auto h-16 w-16 rounded-full bg-soft flex items-center justify-center text-3xl shadow-inner" aria-hidden="true">${esc(CONFIG.LOGO_EMOJI)}</div>
-        <h1 class="font-display font-bold text-3xl sm:text-4xl mt-3">${esc(CONFIG.BUSINESS_NAME)}</h1>
-        <p class="text-ink/70 mt-1 max-w-md mx-auto text-balance">${esc(CONFIG.TAGLINE)}</p>
+      <header class="hero">
+        ${LEAF_SVG.replace("%s", "leaf-l")}${LEAF_SVG.replace("%s", "leaf-r")}
+        ${logoHTML()}
+        <h1 class="font-display font-bold text-[2rem] sm:text-4xl leading-tight mt-1">${esc(CONFIG.BUSINESS_NAME)}</h1>
+        <p class="text-ink/75 mt-1 max-w-md mx-auto text-balance">${esc(CONFIG.TAGLINE)}</p>
+        <div class="mt-3"><span id="openChip" class="open-chip" hidden></span></div>
       </header>
 
       <div class="sticky top-0 z-20 -mx-4 px-4 py-2.5 bg-bg/90 backdrop-blur border-b border-ink/5">
-        <label class="relative block">
+        <label class="searchbox block">
           <span class="sr-only">Search the menu</span>
-          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/50" aria-hidden="true">🔎</span>
-          <input id="search" type="search" class="field has-icon" placeholder="Search cakes, pastries, drinks…" autocomplete="off" enterkeyhint="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.500-3.500"/></svg>
+          <input id="search" type="search" class="field" placeholder="Search cakes, pastries, drinks…" autocomplete="off" enterkeyhint="search">
         </label>
         <div id="tabs" class="flex gap-2 overflow-x-auto no-scrollbar pt-2.5 pb-0.5" role="group" aria-label="Categories"></div>
       </div>
 
-      <section id="grid" class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 pt-4" aria-live="polite"></section>`;
+      <div id="featured"></div>
+
+      <h2 class="sec font-display font-bold text-xl pt-6 pb-1">${SPRIG}<span>${esc(CONFIG.MENU_TITLE)}</span><i></i></h2>
+      <section id="grid" class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 pt-2" aria-live="polite"></section>`;
     $("#search", v).value = state.q;
   }
-  renderTabs(); renderGrid();
+  updateOpenChip(); renderTabs(); renderGrid();
 }
 
 /* =====================================================================
@@ -504,7 +628,7 @@ function renderAdmin() {
           : placeholder(p.category, "h-14 w-14 rounded-xl flex-none text-2xl")}
         <div class="min-w-0 flex-1">
           <p class="font-bold truncate">${esc(p.title)}</p>
-          <p class="text-sm text-ink/70 truncate">${money(p.price)} · ${esc(p.category)}${p.is_seasonal ? " · 🎁" : ""}</p>
+          <p class="text-sm text-ink/70 truncate">${money(p.price)} · ${esc(p.category)}${p.is_featured ? " · ⭐" : ""}${p.is_seasonal ? " · 🎁" : ""}</p>
         </div>
       </div>
       <div class="flex items-center gap-2 mt-2.5">
@@ -590,7 +714,7 @@ let pickedImage = null;  // { blob, w, h } after compression
 
 function openSheet(product) {
   editing = product || null; pickedImage = null;
-  const p = product || { title: "", price: "", category: CONFIG.CATEGORIES[0], description: "", in_stock: true, is_seasonal: false };
+  const p = product || { title: "", price: "", category: CONFIG.CATEGORIES[0], description: "", in_stock: true, is_seasonal: false, is_featured: false };
   const cats = [...new Set([...CONFIG.CATEGORIES, p.category])];
   $("#sheetBody").innerHTML = `
     <div class="flex items-center justify-between mb-3">
@@ -613,6 +737,7 @@ function openSheet(product) {
         </div>
       </div>
       <label class="flex items-center gap-3 min-h-[44px]"><input type="checkbox" id="f_stock" class="h-5 w-5 accent-green-700" ${p.in_stock ? "checked" : ""}> <span class="font-medium">In stock</span></label>
+      <label class="flex items-center gap-3 min-h-[44px]"><input type="checkbox" id="f_feat" class="h-5 w-5 accent-brand" ${p.is_featured ? "checked" : ""}> <span class="font-medium">Show in “${esc(CONFIG.FEATURED_TITLE)}” <span class="text-ink/60 font-normal">(top strip)</span></span></label>
       <label class="flex items-center gap-3 min-h-[44px]"><input type="checkbox" id="f_seas" class="h-5 w-5 accent-brand" ${p.is_seasonal ? "checked" : ""}> <span class="font-medium">Holiday special <span class="text-ink/60 font-normal">(shows a seasonal badge)</span></span></label>
       <p id="formErr" class="text-sm text-red-700 font-medium" role="alert"></p>
       <div class="flex gap-2 pt-1">
@@ -647,7 +772,7 @@ async function saveProduct(ev) {
 
   const row = {
     title, price, category: $("#f_cat").value, description: $("#f_desc").value.trim(),
-    in_stock: $("#f_stock").checked, is_seasonal: $("#f_seas").checked
+    in_stock: $("#f_stock").checked, is_seasonal: $("#f_seas").checked, is_featured: $("#f_feat").checked
   };
   btn.disabled = true; btn.textContent = "Saving…";
   let uploadedPath = null;
@@ -675,7 +800,9 @@ async function saveProduct(ev) {
   } catch (e) {
     console.error(e);
     if (uploadedPath) sb.storage.from(CONFIG.STORAGE_BUCKET).remove([uploadedPath]).catch(() => {});  // tidy up
-    err.textContent = "Couldn't save: " + (e.message || "unknown error");
+    err.textContent = /is_featured/.test(e.message || "")
+      ? "Please run the latest setup.sql in Supabase first (it adds the new “Fresh today” option)."
+      : "Couldn't save: " + (e.message || "unknown error");
     btn.disabled = false; btn.textContent = editing ? "Save changes" : "Add product";
   }
 }
@@ -728,6 +855,7 @@ function renderRoute() {
   $("#storeView").hidden = admin; $("#adminView").hidden = !admin;
   $("#adminLink").hidden = admin; $("#storeLink").hidden = !admin;
   $("#fx").hidden = admin;                       // keep the admin screen calm and easy to read
+  $("#fab").hidden = admin;
   if (admin) { if (document.activeElement?.id !== "promoText") renderAdmin(); } else renderStore();
 }
 
@@ -773,6 +901,7 @@ window.addEventListener("hashchange", () => { window.scrollTo(0, 0); renderRoute
 (async function init() {
   document.title = `${CONFIG.BUSINESS_NAME} | Menu`;
   $("#footText").textContent = CONFIG.FOOTER_TEXT;
+  $("#fab").href = `https://m.me/${encodeURIComponent(CONFIG.MESSENGER_PAGE)}`;
   $("#footCopy").textContent = `© ${new Date().getFullYear()} ${CONFIG.BUSINESS_NAME}`;
 
   // Paint instantly from the last visit (if any), then refresh from the server.

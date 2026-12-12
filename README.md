@@ -47,3 +47,8 @@ Always set the domain and the Supabase account in the **client's** name.
 - **Tailwind CDN** is convenient for small sites. For a very busy site, later replace it with a built CSS file.
 - **Free Supabase projects can pause** after about a week with no activity (check Supabase's current rules). Open the site or the admin panel now and then.
 - Tested with a stand-in for Supabase (browser logic) and with the SQL on a local PostgreSQL. Please do one real run-through on your own project: log in, add a product with a photo, switch a theme, open the store on a second phone.
+
+## Upgrading an existing shop to the new storefront
+1. In Supabase SQL Editor run: `alter table public.products add column if not exists is_featured boolean not null default false;`
+2. Replace `index.html` (keep your keys with `python3 upgrade_screen1.py index.html index_new.html`).
+3. In Admin, tick "Show in Fresh today" on products for the top strip. Set `HOURS` in CONFIG (or `null`).

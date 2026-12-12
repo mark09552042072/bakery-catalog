@@ -26,8 +26,12 @@ create table if not exists public.products (
   image_path   text,                          -- path inside the bucket (used to delete the file)
   in_stock     boolean not null default true, -- false = "Sold Out"
   is_seasonal  boolean not null default false,-- shows the holiday badge when a theme is on
+  is_featured  boolean not null default false,-- shows in the "Fresh today" strip at the top
   created_at   timestamptz not null default now()
 );
+
+-- Upgrade for shops created before the "Fresh today" strip existed (safe to run again).
+alter table public.products add column if not exists is_featured boolean not null default false;
 
 -- Exactly ONE row (id = 1) holds the shop-wide settings.
 create table if not exists public.settings (
@@ -173,15 +177,15 @@ end $$;
 --            Delete them from the Admin panel when you are ready.
 -- ---------------------------------------------------------------------
 
-insert into public.products (title, price, category, description, in_stock, is_seasonal)
+insert into public.products (title, price, category, description, in_stock, is_seasonal, is_featured)
 select * from (values
-  ('Ube Cheese Pandesal (6 pcs)', 60,  'Pastries', 'Soft, purple and gooey with melted cheese. Baked fresh every morning.', true,  false),
-  ('Butter Croissant',            85,  'Pastries', 'Flaky layers, golden butter, crisp outside and tender inside.',         true,  false),
-  ('Chocolate Moist Cake (8")',   650, 'Cakes',    'Rich dark chocolate cake with fudge frosting. Good for 8-10 people.',  true,  true),
-  ('Leche Flan Slice',            95,  'Cakes',    'Silky caramel custard, made the traditional way.',                      false, false),
-  ('Iced Spanish Latte',          140, 'Drinks',   'Espresso, milk and sweet condensed milk over ice.',                     true,  false),
-  ('Hot Calamansi Tea',           90,  'Drinks',   'Fresh calamansi with honey. Warm and zingy.',                           true,  true)
-) as demo(title, price, category, description, in_stock, is_seasonal)
+  ('Ube Cheese Pandesal (6 pcs)', 60,  'Pastries', 'Soft, purple and gooey with melted cheese. Baked fresh every morning.', true,  false, false),
+  ('Butter Croissant',            85,  'Pastries', 'Flaky layers, golden butter, crisp outside and tender inside.',         true,  false, true),
+  ('Chocolate Moist Cake (8")',   650, 'Cakes',    'Rich dark chocolate cake with fudge frosting. Good for 8-10 people.',  true,  true, true),
+  ('Leche Flan Slice',            95,  'Cakes',    'Silky caramel custard, made the traditional way.',                      false, false, false),
+  ('Iced Spanish Latte',          140, 'Drinks',   'Espresso, milk and sweet condensed milk over ice.',                     true,  false, true),
+  ('Hot Calamansi Tea',           90,  'Drinks',   'Fresh calamansi with honey. Warm and zingy.',                           true,  true, false)
+) as demo(title, price, category, description, in_stock, is_seasonal, is_featured)
 where not exists (select 1 from public.products);
 
 
