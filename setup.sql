@@ -33,11 +33,16 @@ create table if not exists public.products (
 create table if not exists public.settings (
   id             int primary key default 1 check (id = 1),
   holiday_theme  text not null default 'none'
-                 check (holiday_theme in ('none','christmas','valentines','new_year')),
+                 check (holiday_theme in ('none','christmas','valentines','new_year','halloween')),
   holiday_promo  text not null default '' check (char_length(holiday_promo) <= 200),
   updated_at     timestamptz not null default now()
 );
 insert into public.settings (id) values (1) on conflict (id) do nothing;
+
+-- Upgrade for shops set up before Halloween existed (does nothing harmful if already current).
+alter table public.settings drop constraint if exists settings_holiday_theme_check;
+alter table public.settings add  constraint settings_holiday_theme_check
+  check (holiday_theme in ('none','christmas','valentines','new_year','halloween'));
 
 -- Who is allowed to manage the shop (filled in at STEP 6).
 create table if not exists public.admins (

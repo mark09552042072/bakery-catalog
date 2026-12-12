@@ -46,6 +46,7 @@
   }
   [data-theme="christmas"]  { --bg: 255 250 246; --brand: 178 38 30; --brand-dark: 128 24 20; --accent: 31 107 58;  --soft: 251 232 226; }
   [data-theme="valentines"] { --bg: 255 247 250; --brand: 196 40 96; --brand-dark: 148 26 70; --accent: 224 130 160; --soft: 253 232 240; }
+  [data-theme="halloween"]  { --bg: 255 248 240; --brand: 188 74 8; --brand-dark: 138 50 4; --accent: 98 52 140; --soft: 252 233 212; }
   [data-theme="new_year"]   { --bg: 255 252 244; --brand: 138 98 10; --brand-dark: 96 68 6;   --accent: 30 36 70;   --soft: 247 238 214; }
 
   html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
@@ -59,6 +60,7 @@
   .fx-snow  { color: #9db8d2; text-shadow: 0 0 2px rgba(120,150,180,.5); }
   .fx-hearts{ top: auto; bottom: -8vh; color: rgb(var(--brand) / .55); animation-name: fx-rise; }
   .fx-confetti { transform-origin: center; }
+  .fx-spooky { filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
   @keyframes fx-fall { to { transform: translate3d(var(--dx), 112vh, 0) rotate(var(--r)); } }
   @keyframes fx-rise { to { transform: translate3d(var(--dx), -112vh, 0) rotate(var(--r)); } }
   @media (prefers-reduced-motion: reduce) { .fx-layer { display: none; } }
@@ -96,7 +98,7 @@
   /* Theme picker buttons */
   .theme-btn { border: 2px solid transparent; background: rgb(var(--soft)); border-radius: .9rem; min-height: 64px;
                display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-               font-weight: 700; font-size: .85rem; transition: border-color .15s, background-color .15s; }
+               font-weight: 700; font-size: .8rem; padding: .4rem .2rem; transition: border-color .15s, background-color .15s; }
   .theme-btn[aria-pressed="true"] { border-color: rgb(var(--brand)); background: #fff; }
 
   /* Skeleton shimmer while loading */
@@ -170,7 +172,8 @@ const CONFIG = {
     none:       { label: "None",       emoji: "🥐", fx: null,       badge: "",                    promo: "" },
     christmas:  { label: "Christmas",  emoji: "🎄", fx: "snow",     badge: "🎄 Holiday special",  promo: "🎄 Christmas orders are open! Pre-order your holiday cakes and breads today." },
     new_year:   { label: "New Year",   emoji: "🎆", fx: "confetti", badge: "🎆 New Year treat",   promo: "🎆 Start the year sweet! Pre-order our New Year's Eve platters." },
-    valentines: { label: "Valentine's",emoji: "💝", fx: "hearts",   badge: "💝 Sweetheart pick",  promo: "💝 Valentine's treats are here. Order a heart cake for someone special." }
+    valentines: { label: "Valentine's",emoji: "💝", fx: "hearts",   badge: "💝 Sweetheart pick",  promo: "💝 Valentine's treats are here. Order a heart cake for someone special." },
+    halloween:  { label: "Halloween",  emoji: "🎃", fx: "spooky",   badge: "🎃 Spooky special",   promo: "🎃 Halloween treats are here! Pre-order pumpkin cupcakes and spooky cakes." }
   },
 
   // ---- Photos ---------------------------------------------------------------
@@ -271,18 +274,20 @@ function buildFx(kind) {
   fxKind = kind;
   const layer = $("#fx"); layer.innerHTML = "";
   if (!kind) return;
-  const glyph = { snow: "❄", hearts: "♥", confetti: "■" }[kind];
+  const glyph = { snow: "❄", hearts: "♥", confetti: "■", spooky: "🦇" }[kind];
+  const spooky = ["🦇", "🎃", "👻", "🦇"];
   const palette = ["#d4a017", "#1e2446", "#c0392b", "#2f7d4b", "#e08a1e"];
-  const n = window.innerWidth < 640 ? 12 : 22;           // fewer pieces on phones
+  const n = (window.innerWidth < 640 ? 12 : 22) * (kind === "spooky" ? 0.7 : 1) | 0;   // fewer pieces on phones (emoji are heavier)
   const frag = document.createDocumentFragment();
   for (let i = 0; i < n; i++) {
     const s = document.createElement("span");
     s.className = "fx-item fx-" + kind;
-    s.textContent = glyph;
+    s.textContent = kind === "spooky" ? spooky[i % spooky.length] : glyph;
     s.style.cssText =
       `--x:${rand(0, 100).toFixed(1)}vw;--s:${rand(11, 22).toFixed(0)}px;--o:${rand(.45, .9).toFixed(2)};` +
       `--t:${rand(9, 17).toFixed(1)}s;--d:-${rand(0, 17).toFixed(1)}s;--dx:${rand(-50, 50).toFixed(0)}px;--r:${rand(-360, 360).toFixed(0)}deg;` +
-      (kind === "confetti" ? `color:${palette[i % palette.length]};font-size:${rand(7, 12).toFixed(0)}px;` : "");
+      (kind === "confetti" ? `color:${palette[i % palette.length]};font-size:${rand(7, 12).toFixed(0)}px;` : "") +
+      (kind === "spooky" ? `font-size:${rand(16, 24).toFixed(0)}px;--r:${rand(-25, 25).toFixed(0)}deg;--t:${rand(12, 20).toFixed(1)}s;` : "");
     frag.appendChild(s);
   }
   layer.appendChild(frag);
@@ -514,7 +519,7 @@ function renderAdmin() {
     <section class="card p-4 mb-4">
       <h2 class="font-display font-bold text-lg">Holiday theme</h2>
       <p class="text-sm text-ink/70 mb-3">One tap changes the store for every visitor.</p>
-      <div class="grid grid-cols-2 min-[400px]:grid-cols-4 gap-2">${themeBtns}</div>
+      <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">${themeBtns}</div>
       <label class="label mt-4" for="promoText">Promo banner text</label>
       <div class="flex gap-2">
         <input id="promoText" class="field" maxlength="200" value="${esc(state.settings.holiday_promo)}" placeholder="e.g. Pre-order your holiday cakes!">
@@ -722,6 +727,7 @@ function renderRoute() {
   const admin = location.hash === "#admin";
   $("#storeView").hidden = admin; $("#adminView").hidden = !admin;
   $("#adminLink").hidden = admin; $("#storeLink").hidden = !admin;
+  $("#fx").hidden = admin;                       // keep the admin screen calm and easy to read
   if (admin) { if (document.activeElement?.id !== "promoText") renderAdmin(); } else renderStore();
 }
 
