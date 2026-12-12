@@ -41,6 +41,11 @@ create table if not exists public.settings (
   holiday_promo  text not null default '' check (char_length(holiday_promo) <= 200),
   updated_at     timestamptz not null default now()
 );
+-- Upgrade: editable tagline + replaceable banner picture (safe to run again).
+alter table public.settings add column if not exists tagline     text not null default '' check (char_length(tagline) <= 120);
+alter table public.settings add column if not exists banner_url  text;
+alter table public.settings add column if not exists banner_path text;
+
 insert into public.settings (id) values (1) on conflict (id) do nothing;
 
 -- Upgrade for shops set up before Halloween existed (does nothing harmful if already current).

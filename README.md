@@ -52,3 +52,9 @@ Always set the domain and the Supabase account in the **client's** name.
 1. In Supabase SQL Editor run: `alter table public.products add column if not exists is_featured boolean not null default false;`
 2. Replace `index.html` (keep your keys with `python3 upgrade_screen1.py index.html index_new.html`).
 3. In Admin, tick "Show in Fresh today" on products for the top strip. Set `HOURS` in CONFIG (or `null`).
+
+## Illustrations (assets/ folder)
+`index.html` loads pictures from the `assets/` folder next to it: `cafe_scene.webp` (login), `theme_none/christmas/new_year/valentines/halloween.webp` (admin theme picker), `empty_search.webp` and `error_menu.webp`. Upload the whole folder with the page. If a picture is missing the page still works and shows a simple fallback. Change `ASSETS` in CONFIG if you keep them elsewhere. For a new client, swap the files (same names). Set `SUPPORT_LINK` in CONFIG (for example `mailto:you@example.com`) to show "Need help? Contact support" on the login screen.
+
+## Banner and tagline (editable from Admin)
+Admin -> "Banner & tagline": choose or replace the top picture (wide, about 1600 x 600; it is compressed automatically) and type a new tagline. Both change live for every visitor. Leave the tagline empty to use the default from CONFIG. Existing shops must run the latest `setup.sql` once (it adds the `tagline`, `banner_url` and `banner_path` columns). Until then the site still works, it just can't save a banner.
