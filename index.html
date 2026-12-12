@@ -10,7 +10,7 @@
 <!-- Fonts (optional - the page still looks fine without them) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:wght@600;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
 
 <!-- Tailwind CSS via CDN (no build step; fine for a small shop site) -->
 <script src="https://cdn.tailwindcss.com"></script>
@@ -45,10 +45,11 @@
     --leaf: 107 124 73;     /* leaf drawings in the header */
     --soft: 246 233 219;    /* light crust */
   }
-  [data-theme="christmas"]  { --bg: 255 250 246; --brand: 178 38 30; --brand-dark: 128 24 20; --accent: 31 107 58;  --soft: 251 232 226; --leaf: 31 107 58; }
-  [data-theme="valentines"] { --bg: 255 247 250; --brand: 196 40 96; --brand-dark: 148 26 70; --accent: 224 130 160; --soft: 253 232 240; --leaf: 214 120 150; }
-  [data-theme="halloween"]  { --bg: 255 248 240; --brand: 188 74 8; --brand-dark: 138 50 4; --accent: 98 52 140; --soft: 252 233 212; --leaf: 150 80 20; }
-  [data-theme="new_year"]   { --bg: 255 252 244; --brand: 138 98 10; --brand-dark: 96 68 6;   --accent: 30 36 70;   --soft: 247 238 214; --leaf: 160 120 30; }
+  :root { --chip: 66 88 42; --fab: 95 120 62; --ban: 95 120 62; --ban-ink: 255 255 255; }
+  [data-theme="christmas"]  { --bg: 255 250 246; --accent: 31 107 58;   --soft: 251 232 226; --leaf: 31 107 58;   --chip: 31 107 58;  --fab: 178 38 30;  --ban: 178 38 30;  }
+  [data-theme="valentines"] { --bg: 255 247 250; --accent: 224 130 160; --soft: 253 232 240; --leaf: 214 120 150; --chip: 196 40 96;  --fab: 214 70 120;  --ban: 250 205 218; --ban-ink: 150 28 76; }
+  [data-theme="halloween"]  { --bg: 255 248 240; --accent: 98 52 140;   --soft: 252 233 212; --leaf: 150 80 20;   --chip: 235 120 20; --fab: 98 52 140;  --ban: 98 52 140;  }
+  [data-theme="new_year"]   { --bg: 255 252 244; --accent: 30 36 70;    --soft: 247 238 214; --leaf: 160 120 30;  --chip: 22 38 84;   --fab: 22 38 84;   --ban: 22 38 84;   }
 
   html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
   body { background: rgb(var(--bg)); color: rgb(var(--ink)); transition: background-color .4s; }
@@ -67,13 +68,22 @@
   @media (prefers-reduced-motion: reduce) { .fx-layer { display: none; } }
 
   /* Promo banner shimmer (a single cheap gradient animation) */
-  .promo { background: linear-gradient(100deg, rgb(var(--brand)), rgb(var(--accent)), rgb(var(--brand)));
-           background-size: 200% 100%; animation: promo-slide 9s linear infinite; }
-  @keyframes promo-slide { to { background-position: -200% 0; } }
-  @media (prefers-reduced-motion: reduce) { .promo { animation: none; } }
+  /* Holiday header banner (the text is edited from the Admin panel) */
+  .promo { position: relative; overflow: hidden; background: rgb(var(--ban)); color: rgb(var(--ban-ink)); text-align: center;
+           padding: 1.1rem 3.6rem 1.7rem; border-radius: 0 0 50% 50% / 0 0 26px 26px; }
+  .promo .hl { font-family: "Dancing Script", "Brush Script MT", cursive; font-weight: 700; font-size: 1.75rem; line-height: 1.1; }
+  .promo .sub { font-size: .88rem; opacity: .92; margin-top: .3rem; }
+  .promo .art { position: absolute; top: .6rem; font-size: 2.3rem; line-height: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.2)); }
+  .promo .art.l { left: .7rem; } .promo .art.r { right: .7rem; font-size: 2.6rem; }
+  .promo .spark { position: absolute; font-size: .9rem; opacity: .75; animation: twinkle 2.6s ease-in-out infinite; }
+  @keyframes twinkle { 50% { opacity: .2; transform: scale(.8); } }
+  @media (prefers-reduced-motion: reduce) { .promo .spark { animation: none; } }
+  html:not([data-theme="none"]) .hero > .leaf { display: none; }
+  .foot-deco { position: absolute; bottom: .6rem; font-size: 1.6rem; opacity: .9; }
+  .foot-wave { background: rgb(var(--soft) / .7); border-radius: 50% 50% 0 0 / 26px 26px 0 0; position: relative; }
 
   /* ---------- Small reusable pieces ---------- */
-  .card { background: #fff; border-radius: 1.1rem; box-shadow: 0 1px 2px rgba(60,40,20,.06), 0 4px 14px rgba(60,40,20,.06); }
+  .card { background: #fffdfa; border-radius: .9rem; box-shadow: 0 1px 2px rgba(60,40,20,.06), 0 3px 10px rgba(60,40,20,.08); }
   .btn  { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; padding: 0 1rem;
           border-radius: .8rem; font-weight: 700; font-size: .9rem; transition: transform .08s, background-color .2s, opacity .2s; }
   .btn:active { transform: scale(.97); }
@@ -124,11 +134,11 @@
   .searchbox { position: relative; }
   .searchbox svg { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); width: 1.2rem; height: 1.2rem; color: rgb(var(--ink) / .6); pointer-events: none; }
   .searchbox .field { border-radius: 999px; padding-left: 2.8rem; background: rgb(255 255 255 / .9); box-shadow: 0 1px 3px rgba(60,40,20,.08); }
-  .chip { flex: none; display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: 0 1.05rem; border-radius: 999px;
-          font-weight: 700; font-size: .92rem; background: rgb(var(--soft)); color: rgb(var(--ink)); box-shadow: 0 1px 2px rgba(60,40,20,.1);
+  .chip { flex: 1 0 auto; justify-content: center; display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; padding: 0 .62rem; border-radius: 999px;
+          font-weight: 700; font-size: .9rem; background: rgb(var(--soft)); color: rgb(var(--ink)); box-shadow: 0 1px 2px rgba(60,40,20,.1);
           transition: background-color .2s, color .2s, transform .08s; }
   .chip:active { transform: scale(.96); }
-  .chip[aria-pressed="true"] { background: rgb(var(--brand)); color: #fff; }
+  .chip[aria-pressed="true"] { background: rgb(var(--chip)); color: #fff; }
   .chip svg { width: 1.05rem; height: 1.05rem; }
   .sec { display: flex; align-items: center; gap: .55rem; }
   .sec svg { width: 1.3rem; height: 1.3rem; flex: none; color: rgb(var(--accent)); }
@@ -136,7 +146,7 @@
   .card-out { background: #f2eee9; }
   .card-out h3, .card-out .price, .card-out .desc { color: rgb(var(--ink) / .5); }
   .fab { position: fixed; right: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 40; display: inline-flex; align-items: center;
-         gap: .5rem; min-height: 48px; padding: 0 1.1rem; border-radius: 999px; background: rgb(var(--brand)); color: #fff; font-weight: 700;
+         gap: .5rem; min-height: 48px; padding: 0 1.1rem; border-radius: 999px; background: rgb(var(--fab)); color: #fff; font-weight: 700;
          box-shadow: 0 6px 18px rgba(40,30,15,.28); transition: transform .08s; }
   .fab:active { transform: scale(.96); }
   .fab svg { width: 1.3rem; height: 1.3rem; }
@@ -152,15 +162,16 @@
 <div id="fx" class="fx-layer" aria-hidden="true"></div>
 
 <!-- Holiday promo banner (text is edited from the Admin panel) -->
-<div id="promo" class="promo text-white text-center text-sm font-medium px-4 py-2.5" hidden></div>
+<div id="promo" class="promo" hidden></div>
 
 <div id="app" class="flex-1 w-full max-w-5xl mx-auto px-4">
   <main id="storeView" hidden></main>
   <main id="adminView" hidden></main>
 </div>
 
-<footer class="w-full max-w-5xl mx-auto px-4 pt-8 pb-24 text-center text-sm text-ink/70">
-  <p id="footText"></p>
+<footer class="foot-wave w-full max-w-5xl mx-auto mt-8 px-10 pt-7 pb-24 text-center text-sm text-ink/70">
+  <span id="footL" class="foot-deco" style="left:.8rem" aria-hidden="true"></span><span id="footR" class="foot-deco" style="right:.8rem" aria-hidden="true"></span>
+  <p id="footText" class="font-medium"></p>
   <p class="mt-2 text-xs">
     <span id="footCopy"></span>
     &middot; <a href="#admin" id="adminLink" class="underline opacity-60 hover:opacity-100">Admin</a>
@@ -213,11 +224,11 @@ const CONFIG = {
 
   // ---- Holiday themes (label shows in Admin; promo is the default banner text)
   HOLIDAYS: {
-    none:       { label: "None",       emoji: "🥐", fx: null,       badge: "",                    promo: "" },
-    christmas:  { label: "Christmas",  emoji: "🎄", fx: "snow",     badge: "🎄 Holiday special",  promo: "🎄 Christmas orders are open! Pre-order your holiday cakes and breads today." },
-    new_year:   { label: "New Year",   emoji: "🎆", fx: "confetti", badge: "🎆 New Year treat",   promo: "🎆 Start the year sweet! Pre-order our New Year's Eve platters." },
-    valentines: { label: "Valentine's",emoji: "💝", fx: "hearts",   badge: "💝 Sweetheart pick",  promo: "💝 Valentine's treats are here. Order a heart cake for someone special." },
-    halloween:  { label: "Halloween",  emoji: "🎃", fx: "spooky",   badge: "🎃 Spooky special",   promo: "🎃 Halloween treats are here! Pre-order pumpkin cupcakes and spooky cakes." }
+    none:       { label: "None",        emoji: "🥐", fx: null,       badge: "",                   promo: "",                                        headline: "",                                    art: ["", ""],     deco: ["🌿", "🌿"] },
+    christmas:  { label: "Christmas",   emoji: "🎄", fx: "snow",     badge: "🎄 Holiday special", promo: "Sweet moments, merrier together.",         headline: "Christmas Treats for Your Loved Ones!", art: ["❄️", "🎄"], deco: ["🎄", "🍒"] },
+    new_year:   { label: "New Year",    emoji: "🎆", fx: "confetti", badge: "🎆 New Year treat",  promo: "A sweeter year ahead!",                    headline: "Happy New Year!",                     art: ["🎆", "🎇"], deco: ["✨", "✨"] },
+    valentines: { label: "Valentine's", emoji: "💝", fx: "hearts",   badge: "💝 Sweetheart pick", promo: "Share the sweetness.",                     headline: "Sweet Treats for Your Special Someone!", art: ["💗", "💖"], deco: ["💗", "💗"] },
+    halloween:  { label: "Halloween",   emoji: "🎃", fx: "spooky",   badge: "🎃 Spooky special",  promo: "Enjoy our spooky goodies!",                headline: "Trick or Treat?",                     art: ["🦇", "🎃"], deco: ["🎃", "🎃"] }
   },
 
   // ---- Photos ---------------------------------------------------------------
@@ -299,12 +310,17 @@ function applyTheme() {
 
   // Promo banner
   const promo = $("#promo"), text = (state.settings.holiday_promo || "").trim();
-  if (key !== "none" && text) { promo.textContent = text; promo.hidden = false; }
-  else { promo.hidden = true; promo.textContent = ""; }
+  if (key !== "none" && (t.headline || text)) {
+    promo.innerHTML = `<span class="art l" aria-hidden="true">${esc(t.art[0])}</span><span class="art r" aria-hidden="true">${esc(t.art[1])}</span>
+      <span class="spark" style="left:26%;top:.7rem" aria-hidden="true">✦</span><span class="spark" style="right:27%;top:2.6rem;animation-delay:1s" aria-hidden="true">✦</span>
+      ${t.headline ? `<h2 class="hl">${esc(t.headline)}</h2>` : ""}${text ? `<p class="sub">${esc(text)}</p>` : ""}`;
+    promo.hidden = false;
+  } else { promo.hidden = true; promo.innerHTML = ""; }
+  $("#footL").textContent = t.deco[0]; $("#footR").textContent = t.deco[1];
 
   // Browser address-bar colour follows the theme
   setTimeout(() => {
-    const c = getComputedStyle(document.documentElement).getPropertyValue("--brand").trim().split(/\s+/).map(Number);
+    const c = getComputedStyle(document.documentElement).getPropertyValue("--ban").trim().split(/\s+/).map(Number);
     if (c.length === 3) $("#metaTheme").content = "#" + c.map(n => n.toString(16).padStart(2, "0")).join("");
   }, 0);
 
@@ -426,17 +442,17 @@ function cardHTML(p) {
     ? `<span class="absolute bottom-2 left-2 rounded-full bg-white/95 text-brandd text-[11px] font-bold px-2.5 py-1 shadow">${esc(t.badge)}</span>` : "";
   return `
   <article class="card ${out ? "card-out" : ""} overflow-hidden flex flex-col">
-    <div class="relative aspect-[3/2] bg-soft">
+    <div class="relative aspect-[16/7] bg-soft">
       ${img}
       <div class="absolute top-2 left-2">${stock}</div>
       ${seasonal}
     </div>
-    <div class="p-3 flex-1 flex flex-col">
-      <h3 class="font-display font-bold text-[1.02rem] leading-snug">${esc(p.title)}</h3>
+    <div class="p-2.5 flex-1 flex flex-col">
+      <h3 class="font-bold text-[1rem] leading-snug">${esc(p.title)}</h3>
       <p class="price font-bold mt-0.5">${money(p.price)}</p>
       <p class="desc text-sm text-ink/70 mt-1 line-clamp-2 flex-1">${esc(p.description)}</p>
       <a href="${esc(o.href)}" target="_blank" rel="noopener" data-order="${esc(o.msg)}"
-         class="btn ${out ? "btn-ghost" : "btn-brand"} mt-3 w-full !min-h-[42px] !px-2 !text-[.8rem] text-center leading-tight">
+         class="btn ${out ? "btn-ghost" : "btn-brand"} mt-2.5 w-full !min-h-[40px] !px-2 !text-[.8rem] text-center leading-tight">
         ${out ? "Ask about restock" : "Order via Messenger"}
       </a>
     </div>
@@ -457,8 +473,8 @@ function renderFeatured() {
             <div class="relative aspect-[4/3] rounded-2xl overflow-hidden bg-soft shadow-[0_2px_8px_rgba(60,40,20,.15)]">
               ${safeUrl(p.image_url) ? `<img src="${esc(p.image_url)}" alt="" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover">` : placeholder(p.category, "absolute inset-0")}
             </div>
-            <p class="font-display font-bold text-center text-[.9rem] leading-tight mt-1.5">${esc(p.title)}</p>
-            <p class="text-center font-bold text-[.9rem]">${money(p.price)}</p>
+            <p class="font-bold text-center text-[.85rem] leading-tight mt-1.5">${esc(p.title)}</p>
+            <p class="text-center font-bold text-[.85rem] opacity-90">${money(p.price)}</p>
           </a>`; }).join("")}
       </div>
     </section>`;
@@ -523,23 +539,21 @@ function renderGrid() {
 }
 
 const SPRIG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 6l9-3M3 12h13M5 18l9 3"/></svg>`;
-const LEAF_SVG = `<svg class="leaf %s" viewBox="0 0 120 110" aria-hidden="true"><g fill="currentColor"><path d="M6 104C34 78 62 52 110 10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M28 80c-12-6-16-20-12-32 14 2 24 12 26 24-4 4-9 7-14 8z"/><path d="M48 64c-2-14 6-26 18-31 6 12 2 25-8 33-3 0-7-1-10-2z"/><path d="M70 44c-8-10-8-24 0-34 12 6 17 19 12 32-4 3-8 3-12 2z"/><path d="M22 96c10-2 22 2 28 12-10 4-22 2-30-4-1-3 0-6 2-8z"/><path d="M52 84c10-4 22-1 30 7-8 8-20 10-30 4-2-3-2-7 0-11z"/></g></svg>`;
-const LOGO_SVG = `<svg class="logo-mark" viewBox="0 0 124 76" aria-hidden="true">
-  <defs><linearGradient id="gcr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0b24a"/><stop offset="1" stop-color="#c97a22"/></linearGradient></defs>
-  <path d="M92 17c-5-5 4-8-1-14M102 17c-5-5 4-8-1-14" stroke="rgb(176 82 36)" stroke-width="3" fill="none" stroke-linecap="round"/>
-  <path d="M112 34h4a8 8 0 0 1 0 17h-8" fill="none" stroke="#6b3f22" stroke-width="5" stroke-linecap="round"/>
-  <path d="M74 28h40v19c0 12-9 21-20 21s-20-9-20-21z" fill="#7a4a2a"/>
-  <ellipse cx="94" cy="28" rx="20" ry="5" fill="#a86b3c"/>
-  <g fill="url(#gcr)" stroke="#a45f17" stroke-width="1.2">
-    <ellipse cx="14" cy="56" rx="10" ry="6" transform="rotate(-48 14 56)"/>
-    <ellipse cx="25" cy="44" rx="12" ry="8.500" transform="rotate(-30 25 44)"/>
-    <ellipse cx="42" cy="38" rx="14" ry="11"/>
-    <ellipse cx="58" cy="45" rx="12" ry="8.500" transform="rotate(30 58 45)"/>
-    <ellipse cx="68" cy="58" rx="10" ry="6" transform="rotate(48 68 58)"/>
+const LEAF_SVG = `<svg class="leaf %s" viewBox="0 0 120 110" aria-hidden="true"><path d="M6 104C34 78 62 52 108 12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><g fill="currentColor"><path d="M26 82c-12-6-16-20-12-32 14 2 24 12 26 24-4 4-9 7-14 8z"/><path d="M46 66c-2-14 6-26 18-31 6 12 2 25-8 33-3 0-7-1-10-2z"/><path d="M68 46c-8-10-8-24 0-34 12 6 17 19 12 32-4 3-8 3-12 2z"/><path d="M22 98c10-2 22 2 28 12-10 4-22 2-30-4-1-3 0-6 2-8z"/></g><g fill="rgb(var(--accent))"><circle cx="108" cy="12" r="5"/><circle cx="96" cy="24" r="3.5"/><circle cx="116" cy="26" r="3"/></g></svg>`;
+const LOGO_SVG = `<svg class="logo-mark" viewBox="0 0 130 84" aria-hidden="true">
+  <g stroke="rgb(var(--accent))" stroke-width="3.5" stroke-linecap="round"><path d="M30 14l-7-8M42 9l-2-9M17 26l-9-4"/></g>
+  <path d="M96 20c-4-4 3-7-1-12M106 20c-4-4 3-7-1-12" stroke="#5a3318" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M86 32h38v18c0 12-8 20-19 20s-19-8-19-20z" fill="#6b3d1e" stroke="#4a2810" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M124 38h3a7 7 0 0 1 0 15h-7" fill="none" stroke="#4a2810" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M82 72h46" stroke="#4a2810" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#f2a53c" stroke="#5a3318" stroke-width="2.6" stroke-linejoin="round">
+    <ellipse cx="16" cy="58" rx="10" ry="6.500" transform="rotate(-50 16 58)"/>
+    <ellipse cx="28" cy="45" rx="13" ry="9" transform="rotate(-32 28 45)"/>
+    <ellipse cx="46" cy="39" rx="15" ry="12"/>
+    <ellipse cx="63" cy="46" rx="13" ry="9" transform="rotate(32 63 46)"/>
+    <ellipse cx="74" cy="59" rx="10" ry="6.500" transform="rotate(50 74 59)"/>
   </g>
-  <g stroke="#a45f17" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".7">
-    <path d="M30 34c2 5 2 10 0 15"/><path d="M42 28v21"/><path d="M54 34c-2 5-2 10 0 15"/>
-  </g>
+  <g stroke="#5a3318" stroke-width="2" fill="none" stroke-linecap="round"><path d="M34 33c2 6 2 12 0 18"/><path d="M46 28v22"/><path d="M58 33c-2 6-2 12 0 18"/></g>
 </svg>`;
 
 function logoHTML() {
@@ -556,8 +570,8 @@ function renderStore() {
       <header class="hero">
         ${LEAF_SVG.replace("%s", "leaf-l")}${LEAF_SVG.replace("%s", "leaf-r")}
         ${logoHTML()}
-        <h1 class="font-display font-bold text-[2rem] sm:text-4xl leading-tight mt-1">${esc(CONFIG.BUSINESS_NAME)}</h1>
-        <p class="text-ink/75 mt-1 max-w-md mx-auto text-balance">${esc(CONFIG.TAGLINE)}</p>
+        <h1 class="font-display font-bold text-[2.3rem] sm:text-5xl leading-tight mt-1">${esc(CONFIG.BUSINESS_NAME)}</h1>
+        <p class="text-ink/80 mt-1 mx-auto text-balance text-[.95rem] sm:text-base">${esc(CONFIG.TAGLINE)}</p>
         <div class="mt-3"><span id="openChip" class="open-chip" hidden></span></div>
       </header>
 
