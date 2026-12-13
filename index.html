@@ -129,7 +129,7 @@
 
   /* ---------- Storefront look (screen 1) ---------- */
   .hero { position: relative; overflow: hidden; margin: 0 -1rem; padding: 1.6rem 1rem 1.2rem; text-align: center; }
-  .hero::before { content: ""; position: absolute; inset: -30% -25% auto -25%; height: 130%; z-index: 0;
+  .hero::before { content: ""; pointer-events: none; position: absolute; inset: -30% -25% auto -25%; height: 130%; z-index: 0;
     background: radial-gradient(55% 65% at 28% 40%, rgb(var(--soft)) 0, transparent 72%),
                 radial-gradient(45% 55% at 82% 28%, rgb(var(--soft) / .8) 0, transparent 72%); }
   .hero > * { position: relative; z-index: 1; }
@@ -188,7 +188,7 @@
   .theme-btn[aria-pressed="true"]::after { content: "✓"; position: absolute; top: -7px; right: -5px; width: 22px; height: 22px; border-radius: 50%;
         background: rgb(var(--brand)); color: #fff; font-size: .8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
   @media (max-width: 379px) {
-    .hero-right { position: static !important; margin-top: .6rem; }
+    .hero-right { position: relative !important; z-index: 3; margin-top: .6rem; }
     .stat { flex-direction: column; text-align: center; gap: .3rem; padding: .6rem .3rem; }
     .ibtn .lbl { display: none; } .ibtn { padding: 0 .75rem; }
   }
@@ -1185,7 +1185,15 @@ document.addEventListener("click", async ev => {
     case "removeBanner": removeBanner(); break;
     case "clearPhoto": { pickedImage = null; const f = $("#f_img"); if (f) f.value = ""; const pv = $("#imgPreview"); if (pv) pv.innerHTML = `<span class="text-ink/55">No photo chosen yet</span>`; break; }
     case "togglePw":   { const i = $("#pw"), show = i.type === "password"; i.type = show ? "text" : "password"; el.innerHTML = show ? ICON.eye : ICON.eyeoff; el.setAttribute("aria-label", show ? "Hide password" : "Show password"); break; }
-    case "logout":     await sb.auth.signOut(); break;
+    case "logout": {
+      // Don't depend on the auth event alone: if signing out fails (bad network, expired session), still clear the local login.
+      el.disabled = true;
+      try { await sb.auth.signOut({ scope: "local" }); } catch (e) { console.error(e); }
+      try { Object.keys(localStorage).filter(k => /^sb-.*-auth-token/.test(k)).forEach(k => localStorage.removeItem(k)); } catch {}
+      await refreshAuth(null);
+      toast("Logged out");
+      break;
+    }
   }
 });
 
