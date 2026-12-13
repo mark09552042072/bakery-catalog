@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="none">
+<html lang="en" data-theme="none" class="booting">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -26,6 +26,8 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:wght@600;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
 
 <!-- Tailwind CSS via CDN (no build step; fine for a small shop site) -->
+<link rel="preconnect" href="https://cdn.tailwindcss.com">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // Colours are CSS variables so the Holiday Theme can swap them instantly.
@@ -230,6 +232,8 @@
   .hero.has-banner { padding-top: .2rem; margin-top: -1.4rem; }
   .hero.has-banner::before { display: none; }
   .hero.has-banner > .leaf { display: none; }
+  /* while loading, the real page is not drawn at all (no flash, no jumping); #boot covers the screen */
+  html.booting #app, html.booting #promo, html.booting footer, html.booting #fab, html.booting #fx { display: none !important; }
   .go-spin { width: 44px; height: 44px; border-radius: 50%; border: 4px solid rgb(var(--brand) / .2); border-top-color: rgb(var(--brand)); animation: go-rot .9s linear infinite; }
   @keyframes go-rot { to { transform: rotate(360deg); } }
   .go-track { height: 8px; border-radius: 99px; background: rgb(var(--ink) / .1); overflow: hidden; }
@@ -291,6 +295,12 @@
     </div>
     <button class="btn btn-ghost w-full mt-3" data-act="closeGo" type="button">Close</button>
   </div>
+</div>
+
+<!-- Loading cover: hides the page until styles, fonts and data are ready, so nothing jumps around (inline styles on purpose) -->
+<div id="twprobe" class="absolute" style="visibility:hidden;width:0;height:0" aria-hidden="true"></div>
+<div id="boot" role="status" aria-label="Loading" style="position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;background:#fff8f0;color:#3b2a20;transition:opacity .25s">
+  <span style="font:600 2.4rem system-ui,sans-serif" aria-hidden="true">🥐</span><span class="go-spin" aria-hidden="true"></span>
 </div>
 
 <div id="toast" class="fixed left-1/2 -translate-x-1/2 top-4 z-[60] w-[92%] max-w-sm pointer-events-none"></div>
@@ -452,7 +462,7 @@ function applySite() {
   if (box) {
     const has = safeUrl(url);
     box.hidden = !has;
-    box.innerHTML = has ? `<img src="${esc(url)}" alt="${esc(CONFIG.BUSINESS_NAME)} - bakery and cafe" decoding="async" class="h-full w-full object-cover">` : "";
+    box.innerHTML = has ? `<img fetchpriority="high" src="${esc(url)}" alt="${esc(CONFIG.BUSINESS_NAME)} - bakery and cafe" decoding="async" class="h-full w-full object-cover">` : "";
     $(".hero")?.classList.toggle("has-banner", !!has);
   }
 }
@@ -1257,6 +1267,18 @@ window.addEventListener("hashchange", () => { window.scrollTo(0, 0); renderRoute
 /* =====================================================================
    START
    --------------------------------------------------------------------- */
+/* Remove the loading cover once fonts are ready (max 1.5 s) and two frames have painted. */
+async function hideBoot() {
+  const b = document.getElementById("boot"); if (!b) return;
+  try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]); } catch {}
+  // wait (max 3 s) until the Tailwind styles are really applied, so nothing restyles after we show the page
+  for (let i = 0; i < 60 && getComputedStyle($("#twprobe")).position !== "absolute"; i++) await new Promise(r => setTimeout(r, 50));
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  document.documentElement.classList.remove("booting");
+  b.style.opacity = "0"; b.style.pointerEvents = "none"; setTimeout(() => b.remove(), 300);
+}
+setTimeout(() => { const b = document.getElementById("boot"); document.documentElement.classList.remove("booting"); if (b) { b.style.opacity = "0"; b.style.pointerEvents = "none"; setTimeout(() => b.remove(), 300); } }, 8000);   // safety net
+
 (async function init() {
   document.title = `${CONFIG.BUSINESS_NAME} | Menu`;
   $("#footText").textContent = CONFIG.FOOTER_TEXT;
@@ -1267,6 +1289,7 @@ window.addEventListener("hashchange", () => { window.scrollTo(0, 0); renderRoute
   const c = readCache();
   if (c && sb) { state.products = c.p || []; state.settings = c.s || state.settings; state.loaded = true; applyTheme(); }
   renderRoute();
+  if (c || !sb) hideBoot();   // visited before (or demo mode): the page is already drawn
 
   if (sb) {
     const { data } = await sb.auth.getSession();
@@ -1275,6 +1298,7 @@ window.addEventListener("hashchange", () => { window.scrollTo(0, 0); renderRoute
     await refreshAuth(data.session);
   }
   await loadAll(!c);
+  hideBoot();
   startRealtime();
 })();
 
