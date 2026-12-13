@@ -1,0 +1,5 @@
+# Replace YOUR-SITE with your real address, e.g. https://crumb-cup.onrender.com
+User-agent: *
+Allow: /
+
+Sitemap: https://bakery-catalog.onrender.com/sitemap.xml

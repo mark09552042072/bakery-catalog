@@ -4,8 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#5f783e" id="metaTheme">
-<title>Bakery &amp; Cafe Menu</title>
-<meta name="description" content="Browse our fresh bakes and drinks. Order via Messenger.">
+<!-- SEO: edit these for each shop. Facebook/Messenger previews read ONLY these fixed tags (they don't run JavaScript). -->
+<title>Crumb &amp; Cup - Bakery &amp; Cafe Menu | Order via Messenger</title>
+<meta name="description" content="Fresh-baked cakes, pastries and drinks. Browse the menu and order via Messenger.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://bakery-catalog.onrender.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Crumb &amp; Cup">
+<meta property="og:title" content="Crumb &amp; Cup - Bakery &amp; Cafe">
+<meta property="og:description" content="Fresh-baked cakes, pastries and drinks. Order via Messenger.">
+<meta property="og:url" content="https://bakery-catalog.onrender.com/">
+<meta property="og:image" content="https://bakery-catalog.onrender.com/assets/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
 
 <!-- Fonts (optional - the page still looks fine without them) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -257,7 +267,7 @@
 <!-- Small pop-up messages -->
 <div id="toast" class="fixed left-1/2 -translate-x-1/2 top-4 z-[60] w-[92%] max-w-sm pointer-events-none"></div>
 
-<noscript><p style="padding:2rem;text-align:center">Please turn on JavaScript to see our menu.</p></noscript>
+<noscript><div style="padding:2rem;text-align:center;font-family:sans-serif"><h1>Crumb &amp; Cup</h1><p>Fresh-baked cakes, pastries and drinks.</p><p>Please turn on JavaScript to see the full menu, or message us to order.</p></div></noscript>
 
 
 <!-- =====================================================================
@@ -280,6 +290,13 @@ const CONFIG = {
   FEATURED_TITLE: "Fresh today", MENU_TITLE: "Our menu",
   ASSETS: "assets/",          // folder with the illustrations (theme_*.webp, cafe_scene.webp, ...). If a file is missing, a simple fallback shows.
   SUPPORT_LINK: "",           // e.g. "mailto:you@example.com" or your Messenger link. Empty = hide "Need help?" on the login screen
+  // ----- SEO (helps Google show your shop; all optional) -----
+  SITE_URL: "https://bakery-catalog.onrender.com",     // your live address, e.g. "https://crumb-cup.onrender.com" (no slash at the end)
+  PHONE: "",        // e.g. "+63 917 123 4567"
+  ADDRESS: "",      // street address as customers would write it
+  LOCALITY: "",     // city or town, e.g. "Makati"
+  SEO_TITLE: "",    // empty = "<shop name> - Bakery & Cafe Menu | Order via Messenger"
+  SEO_DESCRIPTION: "",   // empty = built from your tagline
   FOOTER_TEXT: "Open daily 7:00 AM – 7:00 PM · Your Street, Your City",
   MESSENGER_PAGE: "rjmark.manlunas",   // from facebook.com/<this part>  (opens m.me/<this part>)
 
@@ -371,13 +388,43 @@ const state = {
    ===================================================================== */
 function themeKey() { return THEMES[state.settings.holiday_theme] ? state.settings.holiday_theme : "none"; }
 
+/* ---------- SEO: title, description, canonical, structured data (Google reads these after the page loads) ---------- */
+function applySeo() {
+  const name = CONFIG.BUSINESS_NAME, tag = siteTagline();
+  const title = CONFIG.SEO_TITLE || `${name} - Bakery & Cafe Menu | Order via Messenger`;
+  const desc = (CONFIG.SEO_DESCRIPTION || `${tag} Browse the menu and order via Messenger.`).slice(0, 300);
+  document.title = title;
+  const meta = (sel, attr, val) => { const el = document.querySelector(sel); if (el) el.setAttribute(attr, val); };
+  meta('meta[name="description"]', "content", desc);
+  meta('meta[property="og:title"]', "content", title); meta('meta[property="og:description"]', "content", desc);
+  meta('meta[property="og:site_name"]', "content", name);
+  if (/^https:\/\//.test(CONFIG.SITE_URL || "")) {
+    const u = CONFIG.SITE_URL.replace(/\/+$/, "") + "/";
+    meta('link[rel="canonical"]', "href", u); meta('meta[property="og:url"]', "content", u);
+  }
+  // Structured data: tells Google "this is a bakery, open these hours, here is its address".
+  const ld = { "@context": "https://schema.org", "@type": "Bakery", name, description: desc };
+  if (/^https:\/\//.test(CONFIG.SITE_URL || "")) ld.url = CONFIG.SITE_URL.replace(/\/+$/, "") + "/";
+  if (safeUrl(state.settings.banner_url)) ld.image = state.settings.banner_url;
+  if (CONFIG.PHONE) ld.telephone = CONFIG.PHONE;
+  if (CONFIG.ADDRESS || CONFIG.LOCALITY) ld.address = { "@type": "PostalAddress", streetAddress: CONFIG.ADDRESS || undefined, addressLocality: CONFIG.LOCALITY || undefined, addressCountry: "PH" };
+  const h = CONFIG.HOURS;
+  if (h) ld.openingHoursSpecification = [{ "@type": "OpeningHoursSpecification",
+    dayOfWeek: (h.days || [0,1,2,3,4,5,6]).map(d => ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][d]), opens: h.open, closes: h.close }];
+  if (CONFIG.MESSENGER_PAGE && !/YourFacebook/.test(CONFIG.MESSENGER_PAGE)) ld.sameAs = [`https://www.facebook.com/${encodeURIComponent(CONFIG.MESSENGER_PAGE)}`];
+  let tag_ = document.getElementById("ldjson");
+  if (!tag_) { tag_ = document.createElement("script"); tag_.type = "application/ld+json"; tag_.id = "ldjson"; document.head.appendChild(tag_); }
+  tag_.textContent = JSON.stringify(ld);
+}
+
 function applySite() {
+  applySeo();
   const t = $("#tagline"); if (t) t.textContent = siteTagline();
   const box = $("#siteBanner"), url = state.settings.banner_url;
   if (box) {
     const has = safeUrl(url);
     box.hidden = !has;
-    box.innerHTML = has ? `<img src="${esc(url)}" alt="" decoding="async" class="h-full w-full object-cover">` : "";
+    box.innerHTML = has ? `<img src="${esc(url)}" alt="${esc(CONFIG.BUSINESS_NAME)} - bakery and cafe" decoding="async" class="h-full w-full object-cover">` : "";
     $(".hero")?.classList.toggle("has-banner", !!has);
   }
 }
